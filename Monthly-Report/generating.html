@@ -16,9 +16,8 @@
     padding: 40px 26px 48px;
     text-align: center;
   }
-  /* 生成中：三点跳动指示；完成：切换为绿色对勾 */
+  /* 生成中：三点跳动指示；完成：三点隐藏，仅文字与按钮变化 */
   .gen__ico { position: relative; height: 40px; margin-bottom: 4px; }
-  .gen__ico svg { width: 40px; height: 40px; }
   .gen__dots { display: flex; gap: 10px; height: 40px; align-items: center; justify-content: center; }
   .gen__dots i {
     width: 8px; height: 8px; border-radius: 50%;
@@ -31,10 +30,7 @@
     0%, 100% { opacity: .3; transform: translateY(0); }
     40% { opacity: 1; transform: translateY(-6px); }
   }
-  .gen__ok { display: none; color: #3BA272; }
-  .gen.is-done .gen__ok { display: block; animation: genPop .3s var(--ease); }
-  .gen.is-done .gen__dots { display: none; }
-  @keyframes genPop { from { transform: scale(.5); opacity: 0; } to { transform: none; opacity: 1; } }
+  .gen.is-done .gen__ico { display: none; }
 
   .gen__t { font-size: 17px; font-weight: 600; color: var(--ink); line-height: 1.6; }
   .gen__step { margin-top: 10px; font-size: 13px; color: var(--ink-3); line-height: 1.7; min-height: 22px; }
@@ -78,10 +74,6 @@
       <main class="page gen" id="gen">
         <div class="gen__ico" aria-hidden="true">
           <div class="gen__dots"><i></i><i></i><i></i></div>
-          <svg class="ok" viewBox="0 0 48 48" fill="none">
-            <circle cx="24" cy="24" r="20" stroke="currentColor" stroke-width="2.5"/>
-            <path d="M15.5 24.5l6 6 11-12" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
         </div>
 
         <h1 class="gen__t" id="genTitle">正在生成你的减重月报</h1>
