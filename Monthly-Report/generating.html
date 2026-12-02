@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>生成减重月报 · 体重管理</title>
+  <meta name="description" content="正在根据这个月的体重记录、用药与复查情况，生成你的减重月报。" />
+  <link rel="icon" href="../branding-pic/icon.png" />
+  <link rel="stylesheet" href="monthly.css?v=3" />
+  <style>
+  /* ===== 生成过渡页：仅本页使用的样式，视觉令牌取 monthly.css ===== */
+  .gen {
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    min-height: 100%;
+    padding: 40px 26px 48px;
+    text-align: center;
+  }
+  .gen__ring { position: relative; width: 148px; height: 148px; }
+  .gen__ring svg { display: block; width: 148px; height: 148px; transform: rotate(-90deg); }
+  .gen__ring .trk { fill: none; stroke: var(--brand-light); stroke-width: 5; }
+  .gen__ring .val {
+    fill: none; stroke: var(--accent); stroke-width: 5; stroke-linecap: round;
+    stroke-dasharray: 427; stroke-dashoffset: 427;   /* r=68, 周长≈427 */
+    transition: stroke-dashoffset .25s linear;
+  }
+  .gen__ring .done .val { stroke: #3BA272; }
+  .gen__ico {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .gen__ico svg { width: 52px; height: 52px; color: var(--accent); }
+  .gen__ico .ok { display: none; color: #3BA272; }
+  .gen.is-done .gen__ico .ok { display: block; animation: genPop .3s var(--ease); }
+  .gen.is-done .gen__ico .doc { display: none; }
+  @keyframes genPop { from { transform: scale(.5); opacity: 0; } to { transform: none; opacity: 1; } }
+
+  .gen__pct {
+    margin-top: 22px;
+    font-family: inherit; font-size: 30px; line-height: 1.2; color: var(--accent);
+    font-variant-numeric: tabular-nums;
+  }
+  .gen.is-done .gen__pct { display: none; }
+
+  .gen__t { margin-top: 6px; font-size: 17px; font-weight: 600; color: var(--ink); line-height: 1.6; }
+  .gen__step { margin-top: 8px; font-size: 13px; color: var(--ink-3); line-height: 1.7; min-height: 22px; }
+  .gen__step.swap { animation: genFade .28s var(--ease); }
+  @keyframes genFade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+  .gen__bar {
+    width: 100%; max-width: 240px; height: 4px;
+    margin-top: 24px; border-radius: 2px;
+    background: var(--brand-light); overflow: hidden;
+  }
+  .gen__bar i {
+    display: block; height: 100%; width: 0;
+    border-radius: 2px; background: var(--accent);
+    transition: width .25s linear;
+  }
+  .gen.is-done .gen__bar { visibility: hidden; }
+
+  .gen__fine { margin-top: 14px; font-size: 11.5px; color: var(--ink-3); line-height: 1.7; }
+  .gen__btn {
+    display: none;
+    margin-top: 22px;
+    width: 200px; height: 44px;
+    align-items: center; justify-content: center;
+    border: none; border-radius: 22px;
+    background: var(--accent); color: #FFF;
+    font-family: var(--font); font-size: 15px; font-weight: 600;
+    cursor: pointer; text-decoration: none;
+  }
+  .gen.is-done .gen__btn { display: inline-flex; }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div class="phone" id="phone">
+      <header class="topbar">
+        <button class="topbar__back" id="backBtn" aria-label="返回">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M15 6L9 12L15 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div class="topbar__title">生成月报</div>
+        <span class="topbar__more" aria-hidden="true"></span>
+      </header>
+
+      <main class="page gen" id="gen">
+        <div class="gen__ring">
+          <svg viewBox="0 0 148 148" aria-hidden="true">
+            <circle class="trk" cx="74" cy="74" r="68"/>
+            <circle class="val" id="ringVal" cx="74" cy="74" r="68"/>
+          </svg>
+          <span class="gen__ico" aria-hidden="true">
+            <svg class="doc" viewBox="0 0 48 48" fill="none">
+              <rect x="10" y="6" width="28" height="36" rx="4" stroke="currentColor" stroke-width="2.5"/>
+              <path d="M17 16h14M17 23h14M17 30h9" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+            </svg>
+            <svg class="ok" viewBox="0 0 48 48" fill="none">
+              <circle cx="24" cy="24" r="20" stroke="currentColor" stroke-width="2.5"/>
+              <path d="M15.5 24.5l6 6 11-12" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+        </div>
+
+        <div class="gen__pct" id="genPct">0%</div>
+        <h1 class="gen__t" id="genTitle">正在生成你的减重月报</h1>
+        <p class="gen__step" id="genStep">正在准备…</p>
+        <div class="gen__bar"><i id="genBar"></i></div>
+        <div class="gen__fine">依据这个月的体重记录、用药与复查情况自动生成</div>
+
+        <a class="gen__btn" id="genBtn" href="patients-monthly.html">查看月报</a>
+      </main>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" hidden></div>
+
+  <script src="../shared.js"></script>
+  <script>
+  (function () {
+    'use strict';
+
+    /* ==========================================================================
+       减重月报 · 生成过渡页
+       --------------------------------------------------------------------------
+       模拟「根据本月数据生成月报」的过程：进度环 + 步骤文案轮换，
+       走完跳转月报页 patients-monthly.html（带上当前患者与月份）。
+       深链：?id=Pxx&m=N → 完成后跳 patients-monthly.html?id=Pxx&m=N
+       ========================================================================== */
+
+    var STEPS = [
+      { t: '核对本月的体重与腰围记录', d: 1000 },
+      { t: '汇总用药与复查情况', d: 1000 },
+      { t: '分析本月减重数据', d: 1100 },
+      { t: '撰写下月的饮食与运动建议', d: 1200 },
+      { t: '排版生成月报', d: 900 }
+    ];
+    var TOTAL = 5200;
+
+    var genEl = document.getElementById('gen');
+    var pctEl = document.getElementById('genPct');
+    var stepEl = document.getElementById('genStep');
+    var barEl = document.getElementById('genBar');
+    var ringEl = document.getElementById('ringVal');
+    var titleEl = document.getElementById('genTitle');
+    var btnEl = document.getElementById('genBtn');
+
+    /* 深链：完成后回到对应患者的月报 */
+    var Q = new URLSearchParams(location.search);
+    var pid = Q.get('id') || '';
+    var m = Q.get('m') || '';
+    var target = 'patients-monthly.html';
+    if (pid || m) {
+      var p = new URLSearchParams();
+      if (pid) p.set('id', pid);
+      if (m) p.set('m', m);
+      target += '?' + p.toString();
+    }
+    btnEl.href = target;
+
+    document.getElementById('backBtn').addEventListener('click', function () {
+      if (history.length > 1) history.back();
+      else location.replace(target);
+    });
+
+    /* 进度：按步骤匀速推进，步骤文案随进度切换 */
+    var t0 = null, stepIdx = -1;
+    function frame(ts) {
+      if (t0 === null) t0 = ts;
+      var p = Math.min((ts - t0) / TOTAL, 1);
+      var pct = Math.round(p * 100);
+
+      pctEl.textContent = pct + '%';
+      barEl.style.width = pct + '%';
+      ringEl.style.strokeDashoffset = (427 * (1 - p)).toFixed(1);
+
+      var acc = 0, idx = 0;
+      for (var i = 0; i < STEPS.length; i++) {
+        acc += STEPS[i].d;
+        if (ts - t0 < acc) { idx = i; break; }
+        idx = i;
+      }
+      if (idx !== stepIdx) {
+        stepIdx = idx;
+        stepEl.textContent = STEPS[idx].t;
+        stepEl.classList.remove('swap');
+        void stepEl.offsetWidth;
+        stepEl.classList.add('swap');
+      }
+
+      if (p < 1) { requestAnimationFrame(frame); }
+      else { done(); }
+    }
+
+    function done() {
+      genEl.classList.add('is-done');
+      titleEl.textContent = '月报已生成';
+      stepEl.textContent = '打开即可查看本月的减重数据分析与建议';
+      setTimeout(function () { location.replace(target); }, 1400);
+    }
+
+    requestAnimationFrame(frame);
+  })();
+  </script>
+</body>
+</html>
