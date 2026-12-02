@@ -37,9 +37,7 @@
   @keyframes genPop { from { transform: scale(.5); opacity: 0; } to { transform: none; opacity: 1; } }
 
   .gen__t { font-size: 17px; font-weight: 600; color: var(--ink); line-height: 1.6; }
-  .gen__step { margin-top: 8px; font-size: 13px; color: var(--ink-3); line-height: 1.7; min-height: 22px; }
-  .gen__step.swap { animation: genFade .28s var(--ease); }
-  @keyframes genFade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+  .gen__step { margin-top: 10px; font-size: 13px; color: var(--ink-3); line-height: 1.7; min-height: 22px; }
 
   .gen__bar {
     width: 100%; max-width: 240px; height: 4px;
@@ -53,7 +51,6 @@
   }
   .gen.is-done .gen__bar { visibility: hidden; }
 
-  .gen__fine { margin-top: 14px; font-size: 11.5px; color: var(--ink-3); line-height: 1.7; }
   .gen__btn {
     display: none;
     margin-top: 22px;
@@ -88,9 +85,8 @@
         </div>
 
         <h1 class="gen__t" id="genTitle">正在生成你的减重月报</h1>
-        <p class="gen__step" id="genStep">正在准备…</p>
+        <p class="gen__step" id="genStep">请稍等</p>
         <div class="gen__bar"><i id="genBar"></i></div>
-        <div class="gen__fine">依据这个月的体重记录、用药与复查情况自动生成</div>
 
         <a class="gen__btn" id="genBtn" href="patients-monthly.html">查看月报</a>
       </main>
@@ -107,18 +103,11 @@
     /* ==========================================================================
        减重月报 · 生成过渡页
        --------------------------------------------------------------------------
-       模拟「根据本月数据生成月报」的过程：三点跳动 + 步骤文案轮换 + 细进度条，
-       走完跳转月报页 patients-monthly.html（带上当前患者与月份）。
+       「正在生成你的减重月报 / 请稍等 + 细进度条」，走完跳转月报页
+       patients-monthly.html（带上当前患者与月份）。
        深链：?id=Pxx&m=N → 完成后跳 patients-monthly.html?id=Pxx&m=N
        ========================================================================== */
 
-    var STEPS = [
-      { t: '核对本月的体重与腰围记录', d: 1000 },
-      { t: '汇总用药与复查情况', d: 1000 },
-      { t: '分析本月减重数据', d: 1100 },
-      { t: '撰写下月的饮食与运动建议', d: 1200 },
-      { t: '排版生成月报', d: 900 }
-    ];
     var TOTAL = 5200;
 
     var genEl = document.getElementById('gen');
@@ -145,28 +134,12 @@
       else location.replace(target);
     });
 
-    /* 进度：细进度条推进，步骤文案随进度切换 */
-    var t0 = null, stepIdx = -1;
+    /* 进度：细进度条匀速推进，走完自动跳转 */
+    var t0 = null;
     function frame(ts) {
       if (t0 === null) t0 = ts;
       var p = Math.min((ts - t0) / TOTAL, 1);
-      var pct = Math.round(p * 100);
-
-      barEl.style.width = pct + '%';
-
-      var acc = 0, idx = 0;
-      for (var i = 0; i < STEPS.length; i++) {
-        acc += STEPS[i].d;
-        if (ts - t0 < acc) { idx = i; break; }
-        idx = i;
-      }
-      if (idx !== stepIdx) {
-        stepIdx = idx;
-        stepEl.textContent = STEPS[idx].t;
-        stepEl.classList.remove('swap');
-        void stepEl.offsetWidth;
-        stepEl.classList.add('swap');
-      }
+      barEl.style.width = Math.round(p * 100) + '%';
 
       if (p < 1) { requestAnimationFrame(frame); }
       else { done(); }
@@ -175,7 +148,7 @@
     function done() {
       genEl.classList.add('is-done');
       titleEl.textContent = '月报已生成';
-      stepEl.textContent = '打开即可查看本月的减重数据分析与建议';
+      stepEl.textContent = '生成完成';
       setTimeout(function () { location.replace(target); }, 1400);
     }
 
