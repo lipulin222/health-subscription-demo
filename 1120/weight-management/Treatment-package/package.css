@@ -90,11 +90,13 @@ body { display: flex; justify-content: center; min-height: 100vh; }
   font-size: var(--fs-3); line-height: 24px; color: var(--t-secondary);
 }
 
-/* 结论头：档案行 + 套餐匹配度 */
+/* 结论头：档案行 + 套餐匹配度（与「套餐介绍」同卡，无独立底色） */
 .hero {
-  margin-top: var(--space-card-gap);
-  background: #FFFFFF; border-radius: var(--radius-card); padding: 15px;
+  background: none; border-radius: 0;
+  padding: 15px 15px 0;
 }
+/* 同卡内的首个模块：细线分隔版头与模块标题 */
+.hero + .mod__h { border-top: 1px solid var(--divider); margin-top: 12px; }
 /* 版头：与评估报告页同构——名字独立一行粗体，下面 性别·年龄·身高体重·BMI；
    右上角圆形 info 图标，点击弹「生成时间」小气泡 */
 .hero__hd { position: relative; display: flex; align-items: baseline; gap: 8px; }
@@ -124,7 +126,6 @@ body { display: flex; justify-content: center; min-height: 100vh; }
   width: 8px; height: 8px; background: inherit;
   transform: rotate(45deg); border-radius: 1px;
 }
-.hero__d { margin-top: 10px; font-size: var(--fs-3); line-height: 23px; color: var(--t-secondary); }
 .mbar { position: relative; display: block; padding-top: 31px; margin-top: 12px; }
 .mbar__lab { position: absolute; left: 0; top: 0; font-size: var(--fs-3); color: var(--t-secondary); line-height: 20px; }
 .mbar__body { position: relative; display: block; width: 100%; }

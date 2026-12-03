@@ -6,7 +6,7 @@
   <title>体重管理首诊套餐 · 体重管理</title>
   <meta name="description" content="体重管理首诊用药套餐：套餐内容、支付后就诊流程与常见问题。" />
   <link rel="icon" href="../../branding-pic/icon.png" />
-  <link rel="stylesheet" href="package.css?v=6" />
+  <link rel="stylesheet" href="package.css?v=7" />
   <link rel="stylesheet" href="../../subpage-spacing.css" />
 </head>
 <body data-subpage="Treatment-package">
@@ -21,11 +21,11 @@
       </header>
 
       <main class="page" id="view">
-        <!-- 用户基础信息 + 套餐匹配度（JS 按 sessionStorage 渲染，兜底演示人设） -->
-        <section class="hero" id="hero"></section>
-
-        <!-- 套餐介绍：专业 / 科学 / 性价比 -->
+        <!-- 用户基础信息 + 套餐匹配度 + 套餐介绍：同一张卡 -->
         <section class="mod card">
+          <!-- JS 按 sessionStorage 渲染，兜底演示人设 -->
+          <section class="hero" id="hero"></section>
+
           <button class="mod__h" type="button" aria-expanded="true">
             <span class="mod__no">01</span>
             <span class="mod__t">套餐介绍</span>
@@ -114,6 +114,6 @@
   <div class="toast" id="toast" hidden></div>
 
   <script src="../../shared.js"></script>
-  <script src="package.js?v=4"></script>
+  <script src="package.js?v=5"></script>
 </body>
 </html>
