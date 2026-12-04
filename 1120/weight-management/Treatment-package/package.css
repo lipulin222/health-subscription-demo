@@ -95,8 +95,6 @@ body { display: flex; justify-content: center; min-height: 100vh; }
   background: none; border-radius: 0;
   padding: 15px 15px 0;
 }
-/* 同卡内的首个模块：细线分隔版头与模块标题 */
-.hero + .mod__h { border-top: 1px solid var(--divider); margin-top: 12px; }
 /* 版头：与评估报告页同构——名字独立一行粗体，下面 性别·年龄·身高体重·BMI；
    右上角圆形 info 图标，点击弹「生成时间」小气泡 */
 .hero__hd { position: relative; display: flex; align-items: baseline; gap: 8px; }
