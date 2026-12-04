@@ -90,10 +90,10 @@ body { display: flex; justify-content: center; min-height: 100vh; }
   font-size: var(--fs-3); line-height: 24px; color: var(--t-secondary);
 }
 
-/* 结论头：档案行 + 套餐匹配度（与「套餐介绍」同卡，无独立底色） */
+/* 结论头：档案行 + 套餐匹配度（与套餐正文同卡，无独立底色） */
 .hero {
   background: none; border-radius: 0;
-  padding: 15px 15px 0;
+  padding: 15px;
 }
 /* 版头：与评估报告页同构——名字独立一行粗体，下面 性别·年龄·身高体重·BMI；
    右上角圆形 info 图标，点击弹「生成时间」小气泡 */
