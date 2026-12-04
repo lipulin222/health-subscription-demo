@@ -400,8 +400,8 @@
   const SERVICES = [
     { img: 'package-doctor.png', t: '专业医生的科学诊断' },
     { img: 'package-medication.png', t: '循证充分的正规药物' },
-    { img: 'package-nutrition.png', t: '营养师制定饮食方案' },
-    { img: 'package-guidance.png', t: '医护助理1v1的服务指导' }
+    { img: 'package-nutrition.png', t: '健康生活方式指导' },
+    { img: 'package-guidance.png', t: '护士1v1线上服务' }
   ];
   function serviceListHtml() {
     return '<div class="al__hd"><h2>健康减重，选择卓正</h2></div>' +
