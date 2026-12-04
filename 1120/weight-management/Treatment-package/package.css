@@ -254,10 +254,6 @@ body { display: flex; justify-content: center; min-height: 100vh; }
 .flow__tx b { display: block; font-size: var(--fs-3); font-weight: 500; line-height: 21px; color: var(--t-primary); }
 .flow__tx b i { margin-left: -2px; font-style: normal; font-weight: 400; font-size: var(--fs-2); color: var(--t-secondary); }
 .flow__tx em { display: block; font-style: normal; font-size: 12px; line-height: 18px; color: var(--t-placeholder); margin-top: -2px; }
-/* 步骤右侧「现在填写」文字链：品牌青色 */
-.flow__lnk { float: right; display: inline-flex; align-items: center; gap: 3px; margin-left: 8px; font-size: 12px; font-weight: 400; color: var(--brand); text-decoration: none; vertical-align: baseline; }
-.flow__lnk-ico { width: 13px; height: 14px; flex: 0 0 auto; display: block; }
-.flow__lnk:active { opacity: .7; }
 
 /* 备注 / 常见问题 */
 .note { margin-top: 10px; font-size: var(--fs-2); line-height: 19px; color: var(--t-placeholder); }
