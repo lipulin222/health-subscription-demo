@@ -62,20 +62,6 @@ body { display:flex; justify-content:center; min-height:100vh; }
 .hero__tip { position:absolute; top:32px; right:0; z-index:5; background:rgba(26,26,26,.88); color:#FFF; font-size:var(--fs-1); line-height:16px; padding:7px 11px; border-radius:8px; white-space:nowrap; }
 .hero__tip::before { content:""; position:absolute; top:-4px; right:9px; width:8px; height:8px; background:inherit; transform:rotate(45deg); border-radius:1px; }
 
-/* 建议等级刻度 */
-.grade { --grade-color:#66D089; margin-top:18px; }
-.grade[data-level="1"] { --grade-color:#4AC4D3; }
-.grade[data-level="3"] { --grade-color:#FFA760; }
-.grade__h { display:block; font-size:15px; line-height:21px; color:#333333; font-weight:400; }
-.grade__bar { display:flex; gap:5px; margin-top:10px; }
-.grade__bar i { position:relative; flex:1; height:8px; color:var(--grade-color); }
-.grade__bar i:first-child { border-radius:4px 0 0 4px; background:#4AC4D3; }
-.grade__bar i:nth-child(2) { background:#66D089; }
-.grade__bar i:last-child { border-radius:0 4px 4px 0; background:linear-gradient(90deg, #FFB760, #FFA760); }
-.grade__pointer { position:absolute; left:50%; top:-5px; transform:translateX(-50%); width:12px; height:11px; display:block; }
-.grade__ax { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; margin-top:6px; }
-.grade__ax span { text-align:center; font-size:12px; color:var(--t-placeholder); line-height:15px; }
-.grade__ax span.is-on { color:var(--grade-color); }
 .hero__hint { display:block; margin-top:10px; font-size:var(--fs-3); line-height:23px; color:var(--t-secondary); text-align:left; }
 
 /* 模块卡（可折叠） */
@@ -268,7 +254,6 @@ var HOME_URL = '../../online-service.html';                  /* 返回兜底 */
 var ASSESS_URL = '../Medication-eligibility-assessment/index.html?state=new' + (IS_GUEST ? '&guest=1' : ''); /* 重新评估落点（亲友态保持 guest 链路） */
 var SHARE_URL = new URL(ASSESS_URL, location.href).toString(); /* 推荐给亲友的评估入口 */
 var ARW = '<svg viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-var AXIS = ['无需减重','需要体重管理','需要减重与慢病结合管理'];
 
 function ul(items){ return '<ul class="ul">' + items.map(function(it){ return '<li><b>'+it[0]+'</b>：'+it[1]+'</li>'; }).join('') + '</ul>'; }
 function jin(w,pct){ return Math.round(w*pct/100*2); }
@@ -539,15 +524,6 @@ byId('P3').mods[3].html = drugMild(byId('P3'));
 byId('P11').mods[3].html = drugMild(byId('P11'));
 byId('P13').mods[3].html = drugMild(byId('P13'));
 
-/* ===== 档位口径 ===== */
-var TIER = {
-  normal:    { value:'需要体重管理', cur:2 },
-  mild:      { value:'需要体重管理', cur:2 },
-  offline:   { value:'需要减重与慢病结合管理', cur:3 },
-  lifestyle: { value:'需要体重管理', cur:2 },
-  exclude:   { value:'无需减重', cur:1 }
-};
-
 /* ===== 渲染 ===== */
 var view = document.getElementById('view');
 var toastEl = document.getElementById('toast');
@@ -578,12 +554,6 @@ function initMbarReveal(){
 }
 
 function heroHtml(p){
-  var t = TIER[p.tier], i, bars = '', axis = '';
-  for (i = 0; i < AXIS.length; i++) {
-    bars += '<i class="' + (i === t.cur - 1 ? 'is-on' : '') + '">' +
-      (i === t.cur - 1 ? '<svg class="grade__pointer" viewBox="0 0 24 22" aria-hidden="true"><path d="M4 2H20Q22 2 21 4L13.7 18Q12 21 10.3 18L3 4Q2 2 4 2Z" fill="currentColor" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round"/></svg>' : '') + '</i>';
-    axis += '<span class="' + (i === t.cur - 1 ? 'is-on' : '') + '">' + AXIS[i] + '</span>';
-  }
   return '<section class="hero view-in">' +
     '<div class="hero__hd">' +
     '<img class="hero__avatar" src="../../design-assets/report-profile-avatar.png" width="46" height="46" alt="">' +
@@ -601,8 +571,6 @@ function heroHtml(p){
         '</a>'
       : '') +
     '</div>' +
-    '<div class="grade" data-level="' + t.cur + '"><div class="grade__h">减重建议 [' + t.value + ']</div>' +
-    '<div class="grade__bar">' + bars + '</div><div class="grade__ax">' + axis + '</div></div>' +
     '<span class="hero__hint">' + p.hint + '</span>' +
     '</section>';
 }
@@ -658,7 +626,7 @@ function render(id){
   }
   if (p.tier === 'normal') {
     bar.appendChild(mkBtn('邀请亲友评估', true, shareAssess, true));
-    bar.appendChild(mkBtn('了解用药详情', false, function(){
+    bar.appendChild(mkBtn('了解套餐', false, function(){
       if (IS_GUEST) { toast('请先登录后再查看用药方案'); return; }
       location.href = PLAN_URL;
     }, true));
