@@ -299,13 +299,13 @@ if (stateMenu && moreBtn) {
       '</div>' +
       duo(btn('ghost', agentHref(), '询问护士'), btn('solid', assessHref(), '快速评估')),
 
-    /* ② 消费决策：评估结论 + 三段量表（设计稿「未开始1」） */
-    2: () => '<div class="eval">你的减重评估报告已生成</div>' +
-      '<div class="gauge">' +
-      '<div class="gauge__track"><i></i><i class="is-on"><svg class="gauge__pointer" viewBox="0 0 24 22" aria-hidden="true"><path d="M4 2H20Q22 2 21 4L13.7 18Q12 21 10.3 18L3 4Q2 2 4 2Z" fill="currentColor" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round"/></svg></i><i></i></div>' +
-      '<div class="gauge__labels"><span>无需减重</span><span>需要体重管理</span><span>需要减重与慢病结合管理</span></div>' +
+    /* ② 消费决策：评估结论横幅（整图，点图进评估报告） */
+    2: () => '<div class="rpt">' +
+      '<a class="rpt__fg" href="' + U.report + '">' +
+      '<img loading="lazy" decoding="async" class="rpt__pic" src="branding-pic/weight-report-female.jpg" width="1080" height="413" alt="你的评估报告已生成 点击查看&gt;" />' +
+      '</a>' +
       '</div>' +
-      duo(btn('ghost', agentHref(), '询问护士'), btn('solid', U.report, '查看评估报告')),
+      duo(btn('ghost', agentHref(), '询问护士'), btn('solid', U.report, '查看更多')),
 
     /* ③ 陪跑的两种形态：
        初始态 = 起始体重 71.6kg + 引导小字，「查看更多」不带红点；
