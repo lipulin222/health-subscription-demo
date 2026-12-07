@@ -730,7 +730,6 @@ body { display: flex; justify-content: center; min-height: 100vh; }
 }
 .wcard .wld__n i { font-style: normal; font-size: 14px; font-weight: 400; color: #3D3D3D; line-height: 1; margin-left: 0; }
 .wcard .wld__meta { margin-top: 2px; font-size: 13px; color: var(--ink-2); line-height: 15px; font-variant-numeric: tabular-nums; }
-.wcard .wld__medication { margin-top: 6px; }
 .wcard .wld__rec {
   flex-shrink: 0; width: 35px; height: 35px; padding: 0;
   border: none; border-radius: 50%; cursor: pointer;

@@ -189,14 +189,14 @@ if (stateMenu && moreBtn) {
 
   const wldBlock = () => '<div class="wld"><div class="wld__l">' +
     '<span class="wld__n">-3.2<i>kg</i></span>' +
-    '<p class="wld__meta">已坚持 28 天 · 体重 71.6kg → 68.4kg</p><p class="wld__meta wld__medication">替尔泊肽注射液 5mg · 第8周</p></div>' +
+    '<p class="wld__meta">已坚持 28 天 · 体重 71.6kg → 68.4kg</p></div>' +
     '<button type="button" class="wld__rec" data-toast="正在打开数据记录" aria-label="记录数据">' + ICO.edit + '</button></div>';
 
   /* 初始态（还没有体重变化）：只摆起始体重 71.6kg，不显示 -xxkg，
      下方引导小字「记录体重变化，追踪减重进程」 */
   const wldEmpty = () => '<div class="wld"><div class="wld__l">' +
     '<span class="wld__n">71.6<i>kg</i></span>' +
-    '<p class="wld__meta">记录体重变化，追踪减重进程</p><p class="wld__meta wld__medication">替尔泊肽注射液 5mg · 第8周</p></div>' +
+    '<p class="wld__meta">记录体重变化，追踪减重进程</p></div>' +
     '<button type="button" class="wld__rec" data-toast="正在打开数据记录" aria-label="记录体重">' + ICO.edit + '</button></div>';
 
   /* 提醒内容：规格见「减重服务-提醒规格.md」（A 组复查 3 / B 组方案 2 / C 组续费转诊 3，共 8 条）
