@@ -845,12 +845,6 @@ html[data-state="new"] [data-variant="old"] { display: none !important; }
 
 /* Preserve controls introduced by the November 10 version. */
 .wcard .card { position: relative; }
-.card__oldlink {
-  position: absolute; top: 15px; right: 15px;
-  font-size: 12px; line-height: 18px; color: #999999;
-  text-decoration: none;
-}
-.card__oldlink:active { color: var(--ink-2); }
 .wcard .rit2__tip { margin-top: 8px; text-align: center; font-size: 11px; color: #999999; line-height: 1.6; }
 .wcard[data-stage="6"] .card { padding-bottom: 8px; }
 .rit2__date { position: absolute; left: -9999px; top: 0; width: 1px; height: 1px; opacity: 0; border: 0; }
