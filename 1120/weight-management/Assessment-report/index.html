@@ -634,7 +634,7 @@ function render(id){
     bar.appendChild(mkBtn('线上咨询', true, function(){ document.getElementById('qrSheet').hidden = false; }));
     bar.appendChild(mkBtn('预约面诊', false, function(){ location.href = BOOK_URL; }));
   } else if (p.tier === 'lifestyle') {
-    bar.appendChild(mkBtn('查看生活方式方案', false, function(){ location.href = '../../patient-education/index.html?stage=1'; }));
+    bar.appendChild(mkBtn('查看生活方式方案', false, function(){ location.href = 'https://lipulin222.github.io/health-subscription-demo/patient-education/index.html?stage=1#/'; }));
   } else {
     bar.appendChild(mkBtn('推荐给亲友做评估', false, shareAssess));
   }

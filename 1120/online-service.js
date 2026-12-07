@@ -95,6 +95,14 @@ if (stateMenu && moreBtn) {
     followup: BASE + 'weight-management/Follow-up-assessment/index.html' // 疗程随访评估（复查预约）
   };
 
+  /* 科普内容统一走主仓现行版（本快照自带的 patient-education / edu-article 不再承接入口）：
+     科普首页 = health-subscription-demo/patient-education（#/ 首页、#/g/{组} 分类）
+     单篇文章 = health-subscription-demo/edu-article-v2 */
+  const EDU_PAGE = 'https://lipulin222.github.io/health-subscription-demo/patient-education/index.html?stage=1#';
+  const EDU_HOME = EDU_PAGE + '/';
+  const EDU_GROUP = (k) => EDU_PAGE + '/g/' + k;
+  const EDU_ARTICLE = 'https://lipulin222.github.io/health-subscription-demo/edu-article-v2/index.html';
+
   /* 科普页 / 评估页入口：都按卡片「当前阶段」决定，不再按新客老客身份。
      口径：未开始（①②）→ 首诊适应性评估；进行中及以后（③④⑤）→ 疗程随访评估。
      stage 在下方声明，这两个函数在 render 时才求值，不存在 TDZ 问题。 */
@@ -229,11 +237,10 @@ if (stateMenu && moreBtn) {
      ========================================================================== */
   const hdQuestions = (n) => {
     if (n === 1) {
-      return ROLL.map((t, i) => ({ t: t, href: BASE + 'edu-article/index.html?a=' + i }));
+      return ROLL.map((t) => ({ t: t, href: EDU_ARTICLE }));
     }
     const src = KB_ROLL[n === 5 ? 4 : n] || [];
-    const st = n === 5 ? 4 : n;
-    return src.map((o) => ({ t: o.t, href: BASE + 'patient-education/index.html?stage=' + st + '#/a/' + o.id }));
+    return src.map((o) => ({ t: o.t, href: EDU_ARTICLE }));
   };
 
   function renderHeader(n) {
@@ -295,7 +302,7 @@ if (stateMenu && moreBtn) {
   const STAGE = {
     /* ① 购前：四分类入口（设计稿「未开始2」） */
     1: () => '<div class="cats">' +
-      CATS.map((c) => '<a class="cats__c" href="' + BASE + 'patient-education/index.html?stage=' + (stage || 1) + '#/g/' + c[0] + '"><b>' + c[1] + '</b><span>' + c[2] + '</span></a>').join('<i class="cats__sep" aria-hidden="true"></i>') +
+      CATS.map((c) => '<a class="cats__c" href="' + EDU_GROUP(c[0]) + '"><b>' + c[1] + '</b><span>' + c[2] + '</span></a>').join('<i class="cats__sep" aria-hidden="true"></i>') +
       '</div>' +
       duo(btn('ghost', agentHref(), '询问护士'), btn('solid', assessHref(), '快速评估')),
 
