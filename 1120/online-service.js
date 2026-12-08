@@ -309,7 +309,8 @@ if (stateMenu && moreBtn) {
     /* ② 消费决策：评估结论横幅（整图，点图进评估报告） */
     2: () => '<div class="rpt">' +
       '<a class="rpt__fg" href="' + U.report + '">' +
-      '<img loading="lazy" decoding="async" class="rpt__pic" src="branding-pic/weight-report-female.jpg" width="1080" height="413" alt="你的评估报告已生成 点击查看&gt;" />' +
+      '<img loading="lazy" decoding="async" class="rpt__pic" src="branding-pic/weight-report-female.jpg" width="800" height="306" alt="你的评估报告已生成 点击查看&gt;" />' +
+      '<span class="rpt__hd"><b>你的评估报告已生成</b><i>点击查看 ›</i></span>' +
       '</a>' +
       '</div>' +
       duo(btn('ghost', agentHref(), '询问护士'), btn('solid', U.report, '查看更多')),

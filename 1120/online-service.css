@@ -823,8 +823,12 @@ body { display: flex; justify-content: center; min-height: 100vh; }
 
 /* Full female/male recap artwork supplied by the user. */
 .wcard .rpt { margin-top: 15px; border-radius: 8px; overflow: hidden; }
-.wcard .rpt__fg { display: block; width: 100%; text-decoration: none; color: inherit; }
+.wcard .rpt__fg { position: relative; display: block; width: 100%; text-decoration: none; color: inherit; }
 .wcard .rpt__pic { display: block; width: 100%; height: auto; }
+/* 评估状态横幅：底图无字，文案叠在左侧留白区 */
+.wcard .rpt__hd { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); display: block; }
+.wcard .rpt__hd b { display: block; font-size: 15px; font-weight: 600; color: #16505C; line-height: 20px; letter-spacing: .2px; }
+.wcard .rpt__hd i { display: block; margin-top: 7px; font-style: normal; font-size: 12px; color: var(--brand); line-height: 16px; }
 .wcard[data-stage="5"] .duo { margin-top: 15px; }
 
 /* ==========================================================================
