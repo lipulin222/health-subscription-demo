@@ -841,6 +841,7 @@ body { display: flex; justify-content: center; min-height: 100vh; }
   }
 }
 .wcard .rpt__hd i { display: block; margin-top: 6px; font-style: normal; font-size: 12px; color: #666666; line-height: 17px; }
+.wcard .rpt__hd i em { font-style: normal; font-size: 15px; line-height: 1; vertical-align: -1px; margin-left: 2px; }
 .wcard[data-stage="5"] .duo { margin-top: 15px; }
 
 /* ==========================================================================
