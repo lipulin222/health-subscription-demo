@@ -310,7 +310,9 @@ if (stateMenu && moreBtn) {
     2: () => '<div class="rpt">' +
       '<a class="rpt__fg" href="' + U.report + '">' +
       '<img loading="lazy" decoding="async" class="rpt__pic" src="branding-pic/weight-report-female.png" width="800" height="306" alt="你的评估报告已生成 点击查看&gt;" />' +
-      '<span class="rpt__hd"><b>你的评估报告已生成</b><i>点击查看 <em>›</em></i></span>' +
+      '<span class="rpt__hd"><b>你的评估报告已生成</b><i>点击查看' +
+      '<svg class="rpt__arrow" viewBox="0 0 6 10" aria-hidden="true"><path d="M1 1l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
+      '</i></span>' +
       '</a>' +
       '</div>' +
       duo(btn('ghost', agentHref(), '询问护士'), btn('solid', U.report, '查看更多')),
