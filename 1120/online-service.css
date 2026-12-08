@@ -840,7 +840,7 @@ body { display: flex; justify-content: center; min-height: 100vh; }
     -webkit-text-fill-color: transparent;
   }
 }
-.wcard .rpt__hd i { display: block; margin-top: 11px; font-style: normal; font-size: 12px; color: #666666; line-height: 17px; }
+.wcard .rpt__hd i { display: block; margin-top: 6px; font-style: normal; font-size: 12px; color: #666666; line-height: 17px; }
 .wcard[data-stage="5"] .duo { margin-top: 15px; }
 
 /* ==========================================================================
