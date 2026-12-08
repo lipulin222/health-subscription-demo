@@ -825,21 +825,22 @@ body { display: flex; justify-content: center; min-height: 100vh; }
 .wcard .rpt { margin-top: 15px; border-radius: 8px; overflow: hidden; }
 .wcard .rpt__fg { position: relative; display: block; width: 100%; text-decoration: none; color: inherit; }
 .wcard .rpt__pic { display: block; width: 100%; height: auto; }
-/* 评估状态横幅：底图无字，文案叠在左侧留白区（字号/配色参照设计稿：青绿→青蓝渐变标题 + 灰黑副文案） */
-.wcard .rpt__hd { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); display: block; }
+/* 评估状态横幅：底图无字，文案叠在左侧留白区
+   字号/色号/边距对齐旅程回顾 banner（1260×480 底图：字高 75px、左距 82px、副文案 #666） */
+.wcard .rpt__hd { position: absolute; left: 20px; top: 50%; transform: translateY(-50%); display: block; }
 .wcard .rpt__hd b {
-  display: block; font-size: 19px; font-weight: 700; letter-spacing: .8px; line-height: 26px;
-  color: #13A4B7;
+  display: block; font-size: 19px; font-weight: 600; letter-spacing: .8px; line-height: 26px;
+  color: #0A9FBC;
 }
 @supports ((-webkit-background-clip: text) or (background-clip: text)) {
   .wcard .rpt__hd b {
-    background-image: linear-gradient(90deg, #35C6B4 0%, #13A4B7 55%, #0E93B5 100%);
+    background-image: linear-gradient(90deg, #35C5A8 0%, #14ABB4 55%, #0A9FBC 100%);
     -webkit-background-clip: text;
     background-clip: text;
     -webkit-text-fill-color: transparent;
   }
 }
-.wcard .rpt__hd i { display: block; margin-top: 10px; font-style: normal; font-size: 13px; color: #4A4A4A; line-height: 18px; }
+.wcard .rpt__hd i { display: block; margin-top: 11px; font-style: normal; font-size: 12px; color: #666666; line-height: 17px; }
 .wcard[data-stage="5"] .duo { margin-top: 15px; }
 
 /* ==========================================================================
