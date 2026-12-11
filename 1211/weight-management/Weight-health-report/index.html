@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>体重健康评估报告</title>
+<style>
+/* 体重健康评估报告 · 五模块版式（DistinctUI 3.0 / 375px 壳） */
+:root {
+  --bg-page:#F2F5F6; --stroke:#E1E1E1; --divider:#E8E8E8;
+  --t-title:#1A1A1A; --t-primary:#333333; --t-secondary:#666666; --t-placeholder:#999999;
+  --brand:#009BBF; --brand-focus:#CAECF3; --brand-light:#EDFAFC; --brand-light-active:#DEF3F7; --brand-active:#007C99;
+  --warn:#FF831B; --warn-bg:#FFF6ED;
+  --radius-small:2px; --radius-default:4px; --radius-large:6px; --radius-card:8px; --radius-panel:12px;
+  --space-card-gap:10px; --space-module-gap:15px;
+  --fs-1:11px; --fs-2:12px; --fs-3:14px; --fs-4:16px; --fs-5:17px;
+  --ease:cubic-bezier(.2,.8,.2,1);
+  --font:"PingFang SC","HarmonyOS Sans SC","MiSans",-apple-system,"Microsoft YaHei",sans-serif;
+}
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+[hidden] { display:none !important; }
+html, body { font-family:var(--font); color:var(--t-primary); background:var(--bg-page); -webkit-font-smoothing:antialiased; line-height:1.7; scrollbar-width:none; -ms-overflow-style:none; }
+html::-webkit-scrollbar, body::-webkit-scrollbar { width:0; height:0; display:none; }
+body { display:flex; justify-content:center; min-height:100vh; }
+.shell { display:flex; justify-content:center; width:100%; }
+.phone { width:100%; max-width:375px; height:100vh; height:100dvh; position:relative; display:flex; flex-direction:column; overflow:hidden; background:var(--bg-page); }
+@media (min-width:480px) { .phone { margin:24px 0; height:calc(100vh - 48px); height:calc(100dvh - 48px); border-radius:var(--radius-panel); box-shadow:0 0 40px rgba(0,0,0,.08); } }
+
+.topbar { height:44px; display:flex; align-items:center; background:#FFF; padding:0 6px; flex-shrink:0; position:relative; z-index:5; }
+.topbar__back, .topbar__more { width:32px; height:32px; display:flex; align-items:center; justify-content:center; border:none; background:none; cursor:pointer; color:var(--t-primary); border-radius:50%; flex-shrink:0; }
+.topbar__back svg { width:24px; height:24px; }
+.topbar__more span { width:3.5px; height:3.5px; border-radius:50%; background:currentColor; display:block; }
+.topbar__more { flex-direction:column; gap:3px; }
+.topbar__back:active, .topbar__more:active { background:var(--brand-light-active); }
+.topbar__title { flex:1; text-align:center; font-size:var(--fs-5); font-weight:600; color:var(--t-title); }
+.topbar__spacer { width:32px; flex-shrink:0; }
+
+.page { flex:1; min-height:0; overflow-y:auto; padding:0 15px var(--space-module-gap); -webkit-overflow-scrolling:touch; scrollbar-width:none; -ms-overflow-style:none; }
+.page::-webkit-scrollbar { width:0; height:0; display:none; }
+.card { background:#FFF; border-radius:var(--radius-card); }
+
+.hero { margin-top:10px; padding:15px; }
+.hero__name { font-size:16px; font-weight:600; color:var(--t-title); line-height:24px; }
+.hero__meta { display:flex; flex-wrap:wrap; align-items:center; margin-top:4px; font-size:12px; color:var(--t-placeholder); }
+.hero__meta-field { display:inline-flex; align-items:center; white-space:nowrap; }
+.hero__meta-field + .hero__meta-field::before { content:""; flex:0 0 1px; width:1px; height:10px; margin:0 5px; background:#DCDCDC; }
+.hero__row { display:flex; align-items:flex-end; gap:10px; margin-top:12px; padding-top:12px; border-top:1px solid var(--divider); }
+.hero__bmi { font-size:30px; font-weight:600; line-height:1; color:var(--brand); font-variant-numeric:tabular-nums; }
+.hero__unit { font-size:12px; color:var(--t-placeholder); padding-bottom:2px; }
+.hero__chip { margin-left:auto; font-size:12px; font-weight:600; color:var(--brand); background:var(--brand-light); border-radius:var(--radius-default); padding:3px 8px; }
+.hero__chip--warn { color:var(--warn); background:var(--warn-bg); }
+.hero__tag { margin-top:10px; font-size:11px; color:var(--t-placeholder); }
+
+.mod { margin-top:var(--space-module-gap); }
+.mod__hd { display:flex; align-items:baseline; gap:7px; padding:0 2px 8px; }
+.mod__no { font-size:12px; font-weight:600; color:var(--brand); letter-spacing:.5px; font-variant-numeric:tabular-nums; }
+.mod__t { font-size:16px; font-weight:600; color:var(--t-title); }
+.mod__body { padding:15px; }
+
+.m1__label { font-size:12px; color:var(--t-placeholder); }
+.m1__bmi { display:flex; align-items:baseline; gap:8px; margin-top:2px; }
+.m1__bmi b { font-size:34px; font-weight:600; line-height:1.1; color:var(--t-title); font-variant-numeric:tabular-nums; }
+.m1__bmi span { font-size:13px; color:var(--t-secondary); }
+.m1__cls { margin-top:8px; display:inline-flex; align-items:center; gap:6px; font-size:12px; color:var(--brand); background:var(--brand-light); border-radius:var(--radius-default); padding:4px 9px; }
+.m1__cls--warn { color:var(--warn); background:var(--warn-bg); }
+.m1__facts { display:grid; grid-template-columns:1fr 1fr; gap:8px 12px; margin-top:14px; }
+.m1__fact { background:#F7F9FA; border-radius:var(--radius-default); padding:8px 10px; }
+.m1__fact dt { font-size:11px; color:var(--t-placeholder); line-height:16px; }
+.m1__fact dd { font-size:14px; color:var(--t-primary); line-height:20px; font-variant-numeric:tabular-nums; }
+.m1__summary { margin-top:14px; font-size:14px; line-height:23px; color:var(--t-primary); }
+.m1__rec { margin-top:12px; padding-top:10px; border-top:1px dashed var(--divider); font-size:11px; line-height:18px; color:var(--t-placeholder); }
+
+.focus + .focus { margin-top:12px; padding-top:12px; border-top:1px solid var(--divider); }
+.focus__t { display:flex; align-items:center; gap:7px; font-size:15px; font-weight:600; color:var(--t-title); }
+.focus__no { flex:0 0 18px; width:18px; height:18px; border-radius:50%; background:var(--brand-light); color:var(--brand); font-size:11px; font-weight:600; display:flex; align-items:center; justify-content:center; }
+.focus__p { margin-top:8px; font-size:13px; line-height:22px; color:var(--t-secondary); }
+.focus__p b { display:block; font-size:11px; font-weight:600; color:var(--t-placeholder); line-height:17px; }
+
+.life + .life { margin-top:12px; padding-top:12px; border-top:1px solid var(--divider); }
+.life__t { font-size:14px; font-weight:600; color:var(--t-title); }
+.life__r { margin-top:7px; font-size:13px; line-height:22px; color:var(--t-secondary); }
+.life__r b { color:var(--t-placeholder); font-weight:600; font-size:11px; margin-right:6px; }
+.life__r--good b { color:var(--brand); }
+
+.act + .act { margin-top:12px; padding-top:12px; border-top:1px solid var(--divider); }
+.act__hd { display:flex; align-items:center; gap:8px; }
+.act__no { flex:0 0 auto; font-size:11px; font-weight:600; color:var(--brand); background:var(--brand-light); border-radius:var(--radius-small); padding:2px 6px; }
+.act__t { font-size:15px; font-weight:600; color:var(--t-title); }
+.act__p { margin-top:7px; font-size:13px; line-height:22px; color:var(--t-secondary); }
+.act__p b { display:block; font-size:11px; font-weight:600; color:var(--t-placeholder); line-height:17px; }
+
+.next { font-size:14px; line-height:23px; color:var(--t-primary); }
+.svc { margin-top:12px; background:var(--brand-light); border-radius:var(--radius-card); padding:13px 14px; }
+.svc__t { font-size:13px; font-weight:600; color:var(--brand-active); }
+.svc__p { margin-top:5px; font-size:12px; line-height:20px; color:#2E6B77; }
+
+.discl { margin-top:15px; padding:0 2px; font-size:11px; line-height:18px; color:var(--t-placeholder); }
+.paybar { flex-shrink:0; padding:8px 15px 10px; background:#FFF; box-shadow:0 -1px 0 rgba(0,0,0,.05); }
+.btn { display:flex; align-items:center; justify-content:center; gap:6px; width:100%; height:40px; cursor:pointer; font-family:var(--font); background:var(--brand); color:#FFF; border:none; border-radius:var(--radius-large); font-size:var(--fs-4); font-weight:600; transition:background .15s var(--ease); }
+.btn:active { background:var(--brand-active); }
+
+.sheet { position:fixed; inset:0; z-index:30; display:flex; flex-direction:column; justify-content:flex-end; background:rgba(0,0,0,.32); }
+.sheet__box { max-height:72vh; background:#FFF; border-radius:14px 14px 0 0; display:flex; flex-direction:column; }
+.sheet__hd { display:flex; align-items:center; justify-content:space-between; padding:14px 15px 8px; }
+.sheet__t { font-size:15px; font-weight:600; color:var(--t-title); }
+.sheet__sub { font-size:11px; color:var(--t-placeholder); }
+.sheet__list { overflow-y:auto; padding:0 15px 15px; }
+.sheet__i { display:flex; align-items:center; gap:10px; width:100%; border:none; background:none; font-family:var(--font); text-align:left; padding:11px 0; border-top:1px solid var(--divider); cursor:pointer; }
+.sheet__i:first-child { border-top:none; }
+.sheet__i.is-on .sheet__code { color:var(--brand); }
+.sheet__code { flex:0 0 auto; font-size:13px; font-weight:600; color:var(--t-title); font-variant-numeric:tabular-nums; }
+.sheet__meta { flex:1; min-width:0; font-size:12px; color:var(--t-placeholder); }
+.sheet__tag { flex:0 0 auto; font-size:11px; color:var(--t-secondary); }
+
+.toast { position:absolute; left:50%; bottom:78px; transform:translateX(-50%); z-index:40; max-width:80%; padding:8px 14px; border-radius:var(--radius-large); background:rgba(26,26,26,.86); color:#FFF; font-size:12px; line-height:18px; }
+@media (min-width:480px) { .sheet { align-items:center; justify-content:center; } .sheet__box { width:375px; border-radius:var(--radius-panel); } }
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="phone" id="phone">
+    <header class="topbar">
+      <button class="topbar__back" id="backBtn" aria-label="返回">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M15 6L9 12L15 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <div class="topbar__title">体重健康评估报告</div>
+      <button class="topbar__more" id="moreBtn" aria-label="切换样本"><span></span><span></span><span></span></button>
+    </header>
+
+    <main class="page" id="view"></main>
+
+    <footer class="paybar" id="paybar">
+      <button class="btn" id="ctaBtn" type="button">预约体重管理门诊</button>
+    </footer>
+
+    <div class="sheet" id="sheet" hidden>
+      <div class="sheet__box">
+        <div class="sheet__hd">
+          <div>
+            <div class="sheet__t">切换评测样本</div>
+            <div class="sheet__sub">数据来自 2026-12-07 首诊样例集</div>
+          </div>
+          <button class="topbar__more" id="sheetClose" aria-label="关闭"><span></span><span></span><span></span></button>
+        </div>
+        <div class="sheet__list" id="sheetList"></div>
+      </div>
+    </div>
+
+    <div class="toast" id="toast" hidden></div>
+  </div>
+</div>
+<script src="../../shared.js"></script>
+<script src="report-data.js?v=20261211"></script>
+<script src="report.js?v=20261211"></script>
+</body>
+</html>
