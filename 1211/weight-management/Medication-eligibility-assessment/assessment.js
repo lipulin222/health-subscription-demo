@@ -79,7 +79,7 @@
     { t: '你或你的直系亲属，是否被诊断过甲状腺髓样癌或 2 型多发性内分泌腺瘤病？', k: 'meno', type: 's', risk: 1,
       o: ['有', '没有'] },
     { t: '你还有什么想补充的', k: 'open', type: 'o',
-      ph: '如果有既往减重经历、对治疗的期望与顾虑、过敏史、贫血、甲状腺问题，或其他想让医生知道的情况，都可以写在这里。' }
+      ph: '如果有既往减重经历、对治疗的期望与顾虑、过敏史、贫血、甲状腺问题，或其他身体情况，都可以写在这里，便于评估更准确。' }
   ];
 
   var NONE = '以上都没有';
@@ -293,9 +293,15 @@
     }
   }
 
+  /* 交互统一挂在外层容器上（事件委托）：
+     题目每次作答都会重绘内部 DOM，若把监听挂在被重绘的按钮/输入框上，
+     快速点击时容易落到已销毁的旧节点上导致「第一次点了没反应」。 */
   function bindView() {
     if (!view) return;
     view.addEventListener('click', function (e) {
+      var opt = e.target.closest('.opt[data-v]');
+      if (opt && mode === 'quiz') { pick(opt.getAttribute('data-v')); return; }
+
       var pen = e.target.closest('[data-f]');
       if (pen) { editF = pen.getAttribute('data-f'); renderProfile(); return; }
       if (e.target.closest('[data-ok]')) { saveEdit(); return; }
@@ -309,6 +315,23 @@
         goTo(parseInt(rv.getAttribute('data-rv'), 10));
         return;
       }
+    });
+    view.addEventListener('input', function (e) {
+      var t = e.target;
+      var id = t && t.id;
+      if (!id || mode !== 'quiz') return;
+      if (id === 'inH') { h = parseFloat(t.value) || 0; sizeTouched = true; syncBmi(); syncBarLock(); return; }
+      if (id === 'inW') { w = parseFloat(t.value) || 0; sizeTouched = true; syncBmi(); syncBarLock(); return; }
+      if (id === 'inN1') { ans[cur] = t.value; syncQuestionnaireProfile(); syncBarLock(); return; }
+      if (id === 'inWaist') {
+        ans[cur] = t.value;
+        var noneOpt = view.querySelector('.opt');
+        if (noneOpt) noneOpt.classList.remove('is-on');
+        syncBarLock();
+        return;
+      }
+      if (id === 'inOth') { setOtherText(Q[cur].k, t.value); return; }
+      if (id === 'inOpen') { ans[cur] = t.value.slice(0, 1000); syncBarLock(); return; }
     });
     view.addEventListener('keydown', function (e) {
       if (e.key !== 'Enter') return;
@@ -662,25 +685,19 @@
     return html;
   }
 
+  /* 底栏只负责出按钮；点击统一由 bindBar 的事件委托处理（见下） */
   function renderBar() {
     if (!bar) return;
     bar.hidden = false;
 
     if (mode === 'profile') {
       bar.innerHTML = '<button class="btn" id="okBtn" type="button">信息无误，继续</button>';
-      bar.querySelector('#okBtn').addEventListener('click', startFromProfile);
       return;
     }
 
     if (mode === 'review') {
       bar.innerHTML = '<button class="btn btn--ghost" id="backQuizBtn" type="button">返回问卷</button>' +
         '<button class="btn" id="submitBtn" type="button">确认并提交</button>';
-      bar.querySelector('#backQuizBtn').addEventListener('click', function () {
-        mode = 'quiz';
-        reviewFix = false;
-        goTo(Q.length - 1);
-      });
-      bar.querySelector('#submitBtn').addEventListener('click', startSubmit);
       return;
     }
 
@@ -697,80 +714,46 @@
       bar.innerHTML = (!reviewFix && cur > start ? '<button class="btn btn--ghost" id="prevBtn" type="button">上一题</button>' : '') +
         '<button class="btn' + (locked ? ' is-locked' : '') + '" id="nextBtn" type="button" aria-disabled="' + (locked ? 'true' : 'false') + '">' +
         mainTx + '</button>';
-      if (!reviewFix && cur > start) bar.querySelector('#prevBtn').addEventListener('click', goPrev);
-      bar.querySelector('#nextBtn').addEventListener('click', goNext);
       return;
     }
   }
 
-  function renderQuiz() {
+  /* 底栏点击委托：按钮每次重绘都会被替换，监听挂在外层 #paybar 上才不会丢点击 */
+  var lastNav = 0;
+  function bindBar() {
+    if (!bar) return;
+    bar.addEventListener('click', function (e) {
+      var b = e.target.closest('button');
+      if (!b) return;
+
+      if (b.id === 'nextBtn') {
+        var now = Date.now();
+        if (now - lastNav < 250) return;      /* 防连点连跳两题 */
+        lastNav = now;
+        goNext();
+        return;
+      }
+      if (b.id === 'prevBtn') { goPrev(); return; }
+      if (b.id === 'okBtn') { startFromProfile(); return; }
+      if (b.id === 'submitBtn') { startSubmit(); return; }
+      if (b.id === 'backQuizBtn') {
+        mode = 'quiz';
+        reviewFix = false;
+        goTo(Q.length - 1);
+        return;
+      }
+    });
+  }
+
+  /* keepScroll=true：只重绘当前题（如勾选选项），保持滚动位置不跳动 */
+  function renderQuiz(keepScroll) {
     if (prog) {
       prog.hidden = !!reviewFix;
       prog.innerHTML = reviewFix ? '' : questionnaireProfileHtml() + renderProgress();
     }
     view.innerHTML = renderQuestion();
-    bindQuiz();
     renderBar();
-    view.scrollTop = 0;
-  }
-
-  function bindQuiz() {
-    var q = Q[cur];
-
-    if (q.type === 'o') {
-      var ta = view.querySelector('#inOpen');
-      if (ta) {
-        ta.addEventListener('input', function () {
-          ans[cur] = this.value.slice(0, 1000);
-          syncBarLock();
-        });
-      }
-      return;
-    }
-
-    if (q.type === 'n') {
-      var inH = view.querySelector('#inH');
-      var inW = view.querySelector('#inW');
-      if (inH) inH.addEventListener('input', function () { h = parseFloat(this.value) || 0; sizeTouched = true; syncBmi(); syncBarLock(); });
-      if (inW) inW.addEventListener('input', function () { w = parseFloat(this.value) || 0; sizeTouched = true; syncBmi(); syncBarLock(); });
-      return;
-    }
-
-    if (q.type === 'num') {
-      var inN = view.querySelector('#inN1');
-      if (inN) inN.addEventListener('input', function () { ans[cur] = this.value; syncQuestionnaireProfile(); syncBarLock(); });
-      return;
-    }
-
-    if (q.type === 'waist') {
-      var inWaist = view.querySelector('#inWaist');
-      if (inWaist) {
-        inWaist.addEventListener('input', function () {
-          ans[cur] = this.value;
-          var noneOpt = view.querySelector('.opt');
-          if (noneOpt) noneOpt.classList.remove('is-on');
-          syncBarLock();
-        });
-      }
-      /* 「不清楚 / 没有测量过」的点击交给下面的选项绑定 */
-    }
-
-    var opts = view.querySelectorAll('.opt');
-    for (var j = 0; j < opts.length; j++) {
-      (function (btn) {
-        btn.addEventListener('click', function () { pick(btn.getAttribute('data-v')); });
-      })(opts[j]);
-    }
-
-    /* 「其他」补充说明 */
-    if (q.oth) {
-      var oth = view.querySelector('#inOth');
-      if (oth) {
-        oth.addEventListener('input', function () {
-          setOtherText(q.k, this.value);
-        });
-      }
-    }
+    if (!keepScroll) view.scrollTop = 0;
   }
 
   /* 输入型题目：随输入实时点亮/锁定「下一题」，不用先失焦或点一下 */
@@ -817,12 +800,12 @@
         var ni = ans[cur].indexOf(NONE);
         if (q.excl && ni > -1 && ans[cur].length > 1) ans[cur].splice(ni, 1);
       }
-      renderQuiz();
+      renderQuiz(true);      /* 长选项列表勾选后不回到顶部 */
       return;
     }
 
     ans[cur] = v;
-    renderQuiz();
+    renderQuiz(true);
   }
 
   function goPrev() {
@@ -869,6 +852,7 @@
     view.classList.add('view-in');
     initNav();
     bindView();
+    bindBar();
 
     if (isNew) {
       renderQuiz();
