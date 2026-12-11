@@ -1,19 +1,21 @@
 /* =============================================================================
    体重管理 · 减重用药适应性评估（weight-management/Medication-eligibility-assessment）
    -----------------------------------------------------------------------------
-   v3 按医疗团队《减重问卷设计与报告生成思路》文档更新（2026-10-30）：
-     · 问卷扩为 10 题：性别 / 年龄 / 身高体重（BMI 自动算）/ 体重变化原因 /
-       已确诊疾病 / 指标偏高 / 禁忌症（髓样癌·MEN2）/ 其他病史 / 备孕怀孕哺乳 / 治疗目标
-     · 多囊卵巢综合征选项仅女性显示；「备孕怀孕哺乳」一题仅女性回答，男性自动跳过
-     · 「以上都没有」与其他选项互斥；「其他」可补充说明文字
-     · 安全题（未满 18 岁 / 髓样癌·MEN2 / 胰腺炎 / 严重胃肠疾病 / 备孕怀孕哺乳）
+   v4 问卷内容按 2026-12-11 新版首诊问卷替换（12 题）：
+     · 性别 / 年龄 / 身高体重（BMI 自动算）/ 腰围（可填「不清楚」）/
+       过去一年体重变化 / 体重管理挑战（多选）/ 运动习惯 / 饮食习惯（多选）/
+       最希望改善 / 目前或曾经的身体情况（多选，含「以上都没有」）/
+       髓样癌·MEN2 家族史 / 开放补充
+     · 「多囊卵巢综合征 / 妊娠期糖尿病」选项仅女性显示；男性不渲染该选项
+     · 「以上都没有」与其他选项互斥；挑战、目标、补充题的「其他」可写补充说明
+     · 腰围一题两选一：点「不清楚 / 没有测量过」，或在输入框填具体数值
+     · 安全题（未满 18 岁 / 髓样癌·MEN2 / 胰腺炎 / 严重胃肠疾病）
        不在问卷里单独截停：命中后照常走完 汇总 → 提交 → 报告 流程，
        由评估报告页按「不适应」分支呈现（disp 强制为 adapt，
        命中原因写入 zz:assessResult.risk 供报告页取用）
      · 结果分支映射（写入 zz:assessResult.disp，报告页消费）：
          BMI < 24 → adapt（无适应症）
          命中慢病合并症 → chronic（线下优先提示由报告承载）
-         仅指标偏高未确诊 → mild（轻微异常，需随访）
          其余 → normal
      · 反复反弹不设门槛（医生意见：暂不作为分流条件）
 
@@ -42,32 +44,44 @@
   /* 分流：?state=new 新客（全部重填）；缺省（或 state=old）老客 —— 与 portal 首页的默认状态一致 */
   var isNew = /(^|[?&])state=new(&|$)/.test(location.search);
 
-  /* ===================== 2. 题目（v3 · 10 题 + 1 道选填开放题，按医疗团队文档） =====================
+  /* ===================== 2. 题目（v4 · 12 题，按 2026-12-11 新版首诊问卷） =====================
      · excl=1：该题「以上都没有」与其他选项互斥
-     · oth=1：该题含「其他」，选中后出现补充说明输入框
-     · female=1：仅女性回答（男性自动跳过，答案记「否」）                               */
+     · oth=1：该题含「其他」，选中后出现补充说明输入框（单选/多选都适用）
+     · fopt：仅女性显示的选项（男性不渲染）
+     · type：s 单选 / m 多选 / num 单个数字 / n 身高体重 / waist 腰围 / o 开放题       */
   var Q = [
-    { t: '你的性别', k: 'sex', type: 's', o: ['女', '男'] },
-    { t: '你的年龄', k: 'age', type: 'num', unit: '岁', risk: 1 },
-    { t: '你的身高与体重', k: 'size', type: 'n' },
-    { t: '你认为导致你体重增加的主要原因有哪些', k: 'cause', type: 'm', oth: 1,
-      o: ['饮食习惯（如爱吃甜食、夜宵、外卖多）', '缺乏运动 / 久坐', '工作压力大 / 情绪性进食', '睡眠不足', '生病或手术后', '服用某些药物（如激素类、情绪类药物）', '怀孕 / 产后 / 更年期', '遗传 / 家族因素', '其他'] },
-    { t: '你目前是否确诊过以下疾病', k: 'meta', type: 'm', excl: 1,
-      o: ['高血压', '糖尿病 / 血糖偏高', '高血脂', '脂肪肝', '痛风 / 高尿酸血症', '冠心病 / 心脏病 / 中风', '睡眠呼吸暂停综合征（睡觉憋气）', '关节炎 / 膝盖疼', '胃食管反流（烧心）', '抑郁症 / 焦虑症', '以上都没有'] },
-    { t: '最近的体检是否提示以下指标偏高', k: 'ind', type: 'm', excl: 1,
-      o: ['血压偏高', '血糖偏高', '血脂偏高', '尿酸偏高', '体检提示脂肪肝', '以上都没有'] },
-    { t: '你或你的直系亲属，是否被诊断过甲状腺髓样癌或 2 型多发性内分泌腺瘤病', k: 'meno', type: 's', risk: 1,
-      o: ['有', '没有', '不确定'] },
-    { t: '你现在或曾经有过以下情况吗', k: 'hist', type: 'm', risk: 1, excl: 1,
-      o: ['胰腺炎', '胆结石或胆囊炎', '严重胃肠疾病（如胃轻瘫、炎症性肠病、长期严重呕吐或腹泻）', '糖尿病视网膜病变', '严重肾脏疾病', '进食障碍（暴食、催吐、过度节食）', '以上都没有'] },
-    { t: '你是否在备孕、怀孕或哺乳', k: 'preg', type: 's', risk: 1, female: 1,
-      o: ['是', '否', '不确定'] },
-    { t: '除体重数字外，你的治疗目标', k: 'goal', type: 'm', oth: 1,
-      o: ['改善健康指标（血糖 / 血脂 / 血压等）', '减轻关节疼痛', '改善睡眠精力', '追求好身材，穿衣服好看', '其他'] },
-    { t: '你还有什么想补充的', k: 'open', type: 'o' }
+    { t: '你的性别是？', k: 'sex', type: 's', o: ['男', '女'] },
+    { t: '你的年龄是？', k: 'age', type: 'num', unit: '岁', risk: 1 },
+    { t: '你的身高和当前体重分别是多少？', k: 'size', type: 'n' },
+    { t: '你的腰围大约是多少？', k: 'waist', type: 'waist' },
+    { t: '过去一年，你的体重有什么变化？', k: 'trend', type: 's',
+      o: ['基本稳定', '略有增长', '明显增加', '有所下降', '反复波动，减了又长'] },
+    { t: '你在体重管理过程中的挑战有哪些？', k: 'challenge', type: 'm', oth: 1,
+      o: ['饮食习惯不好', '缺少运动', '工作压力大', '睡眠不足', '生病或手术后',
+        '服用某些药物（如激素类、情绪类药物）', '怀孕 / 产后 / 更年期', '遗传 / 家族因素', '其他'] },
+    { t: '你平时的运动习惯是？', k: 'exercise', type: 's',
+      o: ['几乎不运动', '偶尔运动，想起来才会动一动', '每周运动 1～2 次', '每周运动 3 次及以上'] },
+    { t: '你的日常饮食习惯更接近哪一种？', k: 'diet', type: 'm',
+      o: ['经常外卖、外食', '偏爱高油、高糖食物', '饮食不规律', '容易吃多，经常吃到很饱',
+        '饮食比较清淡，营养相对均衡'] },
+    { t: '你目前最希望改善的是什么？', k: 'goal', type: 's', oth: 1,
+      o: ['改善健康指标（血糖 / 血脂 / 血压等）', '减轻关节疼痛', '改善精力，提高体能',
+        '追求好身材，穿衣服好看', '改善睡眠质量、打鼾、睡眠呼吸暂停综合症', '其他'] },
+    { t: '你现在或曾经是否有过以下情况？', k: 'meta', type: 'm', excl: 1, risk: 1,
+      fopt: ['多囊卵巢综合征 / 妊娠期糖尿病'],
+      o: ['高血压 / 血压偏高', '糖尿病 / 血糖偏高', '高血脂 / 血脂偏高', '痛风 / 尿酸偏高',
+        '脂肪肝', '冠心病 / 心脏病 / 中风', '睡眠呼吸暂停综合征（睡觉憋气）',
+        '胃食管反流（烧心）', '多囊卵巢综合征 / 妊娠期糖尿病', '胰腺炎', '胆结石或胆囊炎',
+        '严重胃肠疾病（如胃轻瘫、炎症性肠病、长期严重呕吐或腹泻）', '严重肾脏疾病',
+        '进食障碍（暴食、催吐、过度节食）', '以上都没有'] },
+    { t: '你或你的直系亲属，是否被诊断过甲状腺髓样癌或 2 型多发性内分泌腺瘤病？', k: 'meno', type: 's', risk: 1,
+      o: ['有', '没有'] },
+    { t: '你还有什么想补充的', k: 'open', type: 'o',
+      ph: '如果有既往减重经历、对治疗的期望与顾虑、过敏史、贫血、甲状腺问题，或其他想让医生知道的情况，都可以写在这里。' }
   ];
 
   var NONE = '以上都没有';
+  var WAIST_NONE = '不清楚 / 没有测量过';
 
   /* ===================== 3. 状态 ===================== */
   var ans = [];          /* 每题答案：单选存字符串，多选存数组 */
@@ -104,24 +118,34 @@
   /* 性别：已答取答案，未答取档案（新客题序保证性别最先答） */
   function sex() { return ans[idx('sex')] || USER.sex || '女'; }
 
-  /* 「其他」补充说明的存取：数组里以「其他：说明」/「其他」两种形式存在 */
-  function otherText(list) {
-    if (!list) return '';
-    for (var i = 0; i < list.length; i++) {
-      if (list[i].indexOf('其他：') === 0) return list[i].slice(3);
+  /* 「其他」补充说明的存取：多选数组里以「其他：说明」/「其他」两种形式存在，
+     单选则直接存字符串「其他：说明」/「其他」 */
+  function otherText(v) {
+    if (Array.isArray(v)) {
+      for (var i = 0; i < v.length; i++) {
+        if (v[i].indexOf('其他：') === 0) return v[i].slice(3);
+      }
+      return '';
     }
+    if (typeof v === 'string' && v.indexOf('其他：') === 0) return v.slice(3);
     return '';
+  }
+
+  function hasOther(v) {
+    if (Array.isArray(v)) return v.indexOf('其他') > -1 || otherText(v) !== '';
+    return typeof v === 'string' && v.indexOf('其他') === 0;
   }
 
   function setOtherText(k, text) {
     var i = idx(k);
-    var list = ans[i];
-    if (!list) return;
+    var v = ans[i];
+    var val = text ? '其他：' + text : '其他';
+    if (!Array.isArray(v)) { ans[i] = val; return; }
     var out = [];
-    for (var j = 0; j < list.length; j++) {
-      if (list[j] !== '其他' && list[j].indexOf('其他：') !== 0) out.push(list[j]);
+    for (var j = 0; j < v.length; j++) {
+      if (v[j] !== '其他' && v[j].indexOf('其他：') !== 0) out.push(v[j]);
     }
-    out.push(text ? '其他：' + text : '其他');
+    out.push(val);
     ans[i] = out;
   }
 
@@ -131,10 +155,8 @@
   var DETAIL = {
     age: '你未满 18 岁。线上不提供未成年人药物减重，建议到线下儿童内分泌科评估。',
     meno: '你或你的直系亲属有甲状腺髓样癌 / MEN2 相关病史。这类情况下不适合线上药物减重。',
-    menoU: '你选择了「不确定」。甲状腺髓样癌 / MEN2 家族史是药物治疗的禁忌，需要先由医生确认后才能决定是否用药，线上不提供药物治疗。',
     pancrea: '你有胰腺炎病史，用药有复发风险，不建议线上药物治疗。',
-    gut: '你提到有严重胃肠疾病（如胃轻瘫、炎症性肠病、长期严重呕吐或腹泻）。这种情况线上不提供药物治疗，建议先到线下消化科评估。',
-    preg: '目前备孕、怀孕或哺乳期间，不建议使用药物减重。你可以先参考下面的饮食和运动建议；等这个阶段结束后，经医生评估再来了解也不迟。'
+    gut: '你提到有严重胃肠疾病（如胃轻瘫、炎症性肠病、长期严重呕吐或腹泻）。这种情况线上不提供药物治疗，建议先到线下消化科评估。'
   };
 
   function riskCheck() {
@@ -146,22 +168,14 @@
 
     i = idx('meno');
     if (ans[i] === '有') return { hit: true, i: i, reason: '甲状腺髓样癌 / MEN2 家族史', detail: DETAIL.meno };
-    if (ans[i] === '不确定') return { hit: true, i: i, reason: '甲状腺髓样癌 / MEN2 家族史（不确定）', detail: DETAIL.menoU };
 
-    i = idx('hist');
+    i = idx('meta');
     list = ans[i];
     if (list) {
       for (j = 0; j < list.length; j++) {
         v = list[j];
         if (v.indexOf('胰腺炎') > -1) return { hit: true, i: i, reason: '胰腺炎病史', detail: DETAIL.pancrea };
         if (v.indexOf('严重胃肠疾病') > -1) return { hit: true, i: i, reason: '严重胃肠疾病', detail: DETAIL.gut };
-      }
-    }
-
-    if (sex() === '女') {
-      i = idx('preg');
-      if (ans[i] === '是' || ans[i] === '不确定') {
-        return { hit: true, i: i, reason: '备孕、怀孕或哺乳', detail: DETAIL.preg };
       }
     }
 
@@ -312,25 +326,42 @@
     renderProfile();
   }
 
-  /* 老客确认档案 → 跳过档案已覆盖的题（性别/年龄/身高体重/确诊疾病），从下一题继续。
-     档案「基础病」带入确诊疾病题的答案；没有基础病按「以上都没有」处理 */
+  /* 档案里的基础病写法（如「轻度脂肪肝」）映射到第 10 题的选项文案，
+     对不上的原样保留，答到该题时用户可自行增减 */
+  function profileConditions() {
+    var q = Q[idx('meta')];
+    var out = [];
+    for (var i = 0; i < USER.conditions.length; i++) {
+      var c = USER.conditions[i];
+      var hit = '';
+      for (var j = 0; j < q.o.length; j++) {
+        if (q.o[j].indexOf(c) > -1 || c.indexOf(q.o[j]) > -1) { hit = q.o[j]; break; }
+      }
+      out.push(hit || c);
+    }
+    return out;
+  }
+
+  /* 老客确认档案 → 跳过档案已覆盖的题（性别/年龄/身高体重），从「腰围」继续。
+     档案「基础病」带入第 10 题（身体情况）的答案，用户答到该题时可在原答案上增减；
+     没有基础病按「以上都没有」处理 */
   function startFromProfile() {
     mode = 'quiz';
     ans[idx('meta')] = (USER.conditions && USER.conditions.length)
-      ? USER.conditions.slice()
+      ? profileConditions()
       : [NONE];
-    start = idx('ind');
+    start = idx('waist');
     if (start < 0) start = 0;
     goTo(start);
   }
 
   /* ===================== 5.2 提交前汇总 ===================== */
-  function isAnswered(i) {
+  /* 是否已作答（腰围一题两选一：点「不清楚」或填数字） */
+  function answeredAt(i) {
+    var q = Q[i];
     var a = ans[i];
-    if (Q[i].type === 'm') return !!(a && a.length);
-    if (Q[i].type === 'n') return sizeTouched && !!(h && w);
-    if (Q[i].type === 'num') return !!(a && parseFloat(a) > 0);
-    return !!(typeof a === 'string' && a);
+    if (q.type === 'waist') return a === WAIST_NONE || !!(a && parseFloat(a) > 0);
+    return Quiz.answered(q, i, ans);
   }
 
   function reviewVal(i) {
@@ -339,6 +370,10 @@
     if (q.type === 'm') { if (a && a.length) return a.join('、'); }
     else if (q.type === 'n') { if (h && w) return h + ' cm / ' + w + ' kg'; }
     else if (q.type === 'num') { if (a && parseFloat(a) > 0) return a + ' ' + (q.unit || ''); }
+    else if (q.type === 'waist') {
+      if (a === WAIST_NONE) return WAIST_NONE;
+      if (a && parseFloat(a) > 0) return a + ' cm';
+    }
     else if (typeof a === 'string' && a) return a;
 
     if (i < start) {
@@ -421,21 +456,19 @@
       '<p class="foot">本页面会自动跳转。' + ZZ.CFG.DISC_FORM + '</p>';
   }
 
-  /* 提交前把本次问卷结果交给报告页（报告页不改：仍读 height/weight/bmi/meta/rebound/open，
-     这里额外带 sex/age/ind/cause/goal 与按新口径算好的 disp 供后续扩展）。
-     分支映射（医疗团队文档「确认四」）：
-       安全题命中（未满18岁 / 髓样癌·MEN2 / 胰腺炎 / 严重胃肠疾病 / 备孕怀孕哺乳）
+  /* 提交前把本次问卷结果交给报告页 / 套餐页（消费方读 height/weight/bmi 与 disp）。
+     分支映射：
+       安全题命中（未满18岁 / 髓样癌·MEN2 / 胰腺炎 / 严重胃肠疾病）
          → disp 强制 adapt，走报告页「不适应」分支；命中原因存 risk 字段
        BMI < 24 → adapt（无适应症）
-       已确诊慢病合并症 → chronic（线下优先提示由报告承载）
-       仅指标偏高未确诊 → mild（轻微异常，需随访）
+       命中慢病合并症 → chronic（线下优先提示由报告承载）
        其余 → normal
        反复反弹不设门槛（医生意见），不再参与分流                                  */
   function resultDisp() {
     var b = parseFloat(bmi());
     var CHRONIC = ['高血压', '糖尿病', '高血脂', '脂肪肝', '痛风', '冠心病', '心脏病', '中风',
       '睡眠呼吸暂停', '关节炎', '胰腺炎', '胆结石', '视网膜病变', '肾脏疾病', '进食障碍',
-      '胃食管反流', '抑郁症', '焦虑症'];
+      '胃食管反流', '抑郁症', '焦虑症', '多囊卵巢'];
     var metaList = ans[idx('meta')] || [];
     var i, j;
     if (b && b < 24) return 'adapt';
@@ -444,7 +477,6 @@
         if (metaList[i].indexOf(CHRONIC[j]) > -1) return 'chronic';
       }
     }
-    if ((ans[idx('ind')] || []).length) return 'mild';
     return 'normal';
   }
 
@@ -456,13 +488,15 @@
         height: h,
         weight: w,
         bmi: bmi(),
+        waist: ans[idx('waist')] || '',
         sex: sex(),
         age: ans[idx('age')] || USER.age || '',
+        trend: ans[idx('trend')] || '',
+        challenge: ans[idx('challenge')] || [],
+        exercise: ans[idx('exercise')] || '',
+        diet: ans[idx('diet')] || [],
         meta: ans[idx('meta')] || [],
-        ind: ans[idx('ind')] || [],
-        cause: ans[idx('cause')] || [],
-        goal: ans[idx('goal')] || [],
-        rebound: '',                    /* v3 不再问反弹史（反复反弹不设门槛） */
+        goal: ans[idx('goal')] || '',
         open: ans[idx('open')] || '',
         /* 安全题命中：不在问卷截停，合入报告页「不适应」分支 */
         risk: risk.hit ? { reason: risk.reason, detail: risk.detail } : null,
@@ -559,6 +593,29 @@
       '</section>';
   }
 
+  /* 腰围题（type 'waist'）：点「不清楚 / 没有测量过」，或直接填具体数值 */
+  function renderWaist(q) {
+    var a = typeof ans[cur] === 'string' ? ans[cur] : '';
+    var none = a === WAIST_NONE;
+    var num = (!none && parseFloat(a) > 0) ? a : '';
+    return '' +
+      '<section class="qb card">' +
+      '<h1 class="qb__t">' + esc(q.t) + '</h1>' +
+      (q.s ? '<p class="qb__s">' + esc(q.s) + '</p>' : '') +
+      '<div class="opts">' +
+      '<button class="opt' + (none ? ' is-on' : '') + '" type="button" data-v="' + esc(WAIST_NONE) + '">' +
+      '<span class="opt__bx"></span>' +
+      '<span class="opt__tx">' + esc(WAIST_NONE) + '</span>' +
+      '</button>' +
+      '</div>' +
+      '<div class="nums">' +
+      '<label class="num"><span class="num__k">腰围</span>' +
+      '<input id="inWaist" type="number" inputmode="decimal" min="0" max="200" placeholder="填写具体腰围" value="' + esc(num) + '">' +
+      '<span class="num__u">cm</span></label>' +
+      '</div>' +
+      '</section>';
+  }
+
   /* 开放题（type 'o'）：选填文本域 */
   function renderOpen() {
     var q = Q[cur];
@@ -568,19 +625,34 @@
       '<h1 class="qb__t">' + esc(q.t) + '</h1>' +
       (q.s ? '<p class="qb__s">' + esc(q.s) + '</p>' : '') +
       '<div class="ta">' +
-      '<textarea id="inOpen" maxlength="1000" placeholder="选填">' + esc(v) + '</textarea>' +
+      '<textarea id="inOpen" maxlength="1000" placeholder="' + esc(q.ph || '选填') + '">' + esc(v) + '</textarea>' +
       '</div>' +
       '</section>';
+  }
+
+  /* 男性不渲染仅女性选项（第 10 题的多囊卵巢综合征 / 妊娠期糖尿病） */
+  function optsFor(q) {
+    if (!q.fopt || sex() === '女') return q.o;
+    var out = [];
+    for (var i = 0; i < q.o.length; i++) {
+      if (q.fopt.indexOf(q.o[i]) < 0) out.push(q.o[i]);
+    }
+    return out;
+  }
+
+  function qForRender(q) {
+    return { t: q.t, s: q.s, k: q.k, type: q.type, o: optsFor(q), oth: q.oth, excl: q.excl };
   }
 
   function renderQuestion() {
     var q = Q[cur];
     if (q.type === 'o') return renderOpen();
     if (q.type === 'num') return renderNum1(q);
-    var html = Quiz.question(q, cur, ans, esc, ICON_BOX, renderMeasure, 'n');
+    if (q.type === 'waist') return renderWaist(q);
+    var html = Quiz.question(qForRender(q), cur, ans, esc, ICON_BOX, renderMeasure, 'n');
     if (q.k === 'sex') html = html.replace('class="qb card"', 'class="qb qb--sex card"');
-    /* 「其他」补充说明输入框 */
-    if (q.oth && ans[cur] && ans[cur].indexOf('其他') > -1) {
+    /* 「其他」补充说明输入框（单选 / 多选通用） */
+    if (q.oth && hasOther(ans[cur])) {
       var val = esc(otherText(ans[cur]));
       html = html.replace('</section>',
         '<div class="oth"><input id="inOth" type="text" maxlength="200" placeholder="请补充说明" value="' + val + '"></div></section>');
@@ -617,7 +689,7 @@
     }
 
     if (mode === 'quiz') {
-      var locked = !Quiz.answered(Q[cur], cur, ans);
+      var locked = !answeredAt(cur);
       var mainTx = reviewFix ? '保存并返回'
         : (cur === Q.length - 1 ? '提交评估' : '下一题');
       bar.innerHTML = (!reviewFix && cur > start ? '<button class="btn btn--ghost" id="prevBtn" type="button">上一题</button>' : '') +
@@ -668,6 +740,19 @@
       return;
     }
 
+    if (q.type === 'waist') {
+      var inWaist = view.querySelector('#inWaist');
+      if (inWaist) {
+        inWaist.addEventListener('input', function () {
+          ans[cur] = this.value;
+          var noneOpt = view.querySelector('.opt');
+          if (noneOpt) noneOpt.classList.remove('is-on');
+          syncBarLock();
+        });
+      }
+      /* 「不清楚 / 没有测量过」的点击交给下面的选项绑定 */
+    }
+
     var opts = view.querySelectorAll('.opt');
     for (var j = 0; j < opts.length; j++) {
       (function (btn) {
@@ -691,7 +776,7 @@
     if (mode !== 'quiz' || !bar) return;
     var btn = bar.querySelector('#nextBtn');
     if (!btn) return;
-    var locked = !Quiz.answered(Q[cur], cur, ans);
+    var locked = !answeredAt(cur);
     btn.classList.toggle('is-locked', locked);
     btn.setAttribute('aria-disabled', locked ? 'true' : 'false');
   }
@@ -710,18 +795,10 @@
   /* ===================== 6. 答题交互 ===================== */
   var autoTimer = null;
 
-  /* 男性自动跳过「备孕怀孕哺乳」题（答案记「否」） */
-  function skipNav(n) {
-    while (n >= 0 && n < Q.length && Q[n].female && sex() !== '女') {
-      ans[n] = '否';
-      n++;
-    }
-    return n;
-  }
-
+  /* 男性不渲染仅女性选项，题目类型不变，无需跳题 */
   function goTo(n) {
     clearTimeout(autoTimer);
-    cur = Math.max(0, Math.min(Q.length - 1, skipNav(n)));
+    cur = Math.max(0, Math.min(Q.length - 1, n));
     renderQuiz();
   }
 
@@ -729,7 +806,7 @@
     clearTimeout(autoTimer);
     autoTimer = setTimeout(function () {
       if (mode !== 'quiz') return;
-      if (!Quiz.answered(Q[cur], cur, ans)) return;
+      if (!answeredAt(cur)) return;
       if (reviewFix) { reviewFix = false; showReview(); return; }
       if (cur < Q.length - 1) goTo(cur + 1);
       else if (allowFinish) showReview();
@@ -757,6 +834,8 @@
 
     ans[cur] = v;
     renderQuiz();
+    /* 单选里的「其他」需要先写补充说明，不自动跳题 */
+    if (q.oth && v === '其他') return;
     afterPick(q, 180, true);
   }
 
@@ -768,7 +847,7 @@
   function goNext() {
     if (mode !== 'quiz') return;
     if (Q[cur].type === 'o') { collectOpen(); }
-    if (!Quiz.answered(Q[cur], cur, ans)) { toast('先选一项，再继续'); return; }
+    if (!answeredAt(cur)) { toast('先选一项，再继续'); return; }
     if (reviewFix) { reviewFix = false; showReview(); return; }
     if (cur < Q.length - 1) goTo(cur + 1);
     else showReview();
