@@ -73,28 +73,13 @@
   function focusBlock(f, i) {
     return '<div class="focus">'
       + '<div class="focus__t"><span class="focus__no">' + (i + 1) + '</span>' + esc(f.t) + '</div>'
-      + '<p class="focus__p"><b>为什么关注</b>' + esc(f.why) + '</p>'
-      + '<p class="focus__p"><b>可以怎么做</b>' + esc(f.mean) + '</p>'
+      + '<p class="focus__p">' + esc(f.text) + '</p>'
       + '</div>';
   }
 
-  function lifeBlock(label, d) {
-    var h = '<div class="life"><div class="life__t">' + label + '</div>'
-      + '<p class="life__r"><b>看到的情况</b>' + esc(d.obs) + '</p>'
-      + '<p class="life__r"><b>建议调整</b>' + esc(d.gap) + '</p>';
-    if (d.good) {
-      h += '<p class="life__r life__r--good"><b>可以保持</b>' + esc(d.good) + '</p>';
-    }
-    return h + '</div>';
-  }
-
-  function actBlock(a, i) {
-    return '<div class="act">'
-      + '<div class="act__hd"><span class="act__no">0' + (i + 1) + '</span>'
-      + '<div class="act__t">' + esc(a.t) + '</div></div>'
-      + '<p class="act__p"><b>为什么</b>' + esc(a.why) + '</p>'
-      + '<p class="act__p"><b>怎么做</b>' + esc(a.how) + '</p>'
-      + '</div>';
+  function lifeBlock(label, text) {
+    return '<div class="life"><div class="life__t">' + label + '</div>'
+      + '<p class="life__r">' + esc(text) + '</p></div>';
   }
 
   /* ---------- 渲染 ---------- */
@@ -131,33 +116,27 @@
       + '<div class="hero__tag">BMI 由身高与体重实时计算，分类按中国成人标准</div>'
       + '</section>';
 
-    html += mod('01', '身体状态',
+    html += mod('01', '体重健康状态评估',
       '<div class="m1__facts">'
       + fact('身高', esc(c.h + ' cm'))
       + fact('体重', esc(c.w + ' kg'))
       + fact(esc(waistLabel), c.waist ? esc(c.waist + ' cm') : '未提供')
       + fact('BMI', bmiStr + '（' + cls.t + '）')
       + '</div>'
-      + '<p class="m1__summary">' + esc(c.summary.replace('{bmi}', bmiStr)) + '</p>'
+      + '<p class="m1__summary">' + esc(c.m1.replace('{bmi}', bmiStr)) + '</p>'
       + '<p class="m1__rec">记录依据：' + esc(c.notes) + '</p>'
     );
 
-    html += mod('02', '需要关注的点', c.focus.map(focusBlock).join(''));
+    html += mod('02', '你的健康关注点', c.focus.map(focusBlock).join(''));
 
-    html += mod('03', '生活方式观察',
+    html += mod('03', '生活方式建议',
       lifeBlock('饮食', c.life.diet)
       + lifeBlock('运动', c.life.exercise)
-      + lifeBlock('体重变化', c.life.trend)
+      + lifeBlock('其他', c.life.other)
     );
 
-    html += mod('04', '行动建议', c.actions.map(actBlock).join(''));
-
-    html += mod('05', '下一步建议',
+    html += mod('04', '让健康管理更进一步',
       '<p class="next">' + esc(c.next) + '</p>'
-      + '<div class="svc">'
-      + '<div class="svc__t">卓正体重管理门诊</div>'
-      + '<div class="svc__p">按预约时间到门诊，医生会核对问卷、既往记录与近期检查，给出评估与随访安排；是否需要用药、如何用药由医生面诊判断。</div>'
-      + '</div>'
     );
 
     html += '<p class="discl">本报告基于你填写的问卷与已留存的门诊记录生成，为初步评估与健康教育用途，不构成诊断和处方；具体诊疗方案以医生面诊为准。</p>';
