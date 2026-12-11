@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>体重管理首诊套餐 · 体重管理</title>
+  <meta name="description" content="体重管理首诊用药套餐：套餐内容、服务流程与常见问题。" />
+  <link rel="icon" href="../../branding-pic/icon.png" />
+  <link rel="stylesheet" href="package.css?v=12" />
+  <link rel="stylesheet" href="../../subpage-spacing.css" />
+</head>
+<body data-subpage="Treatment-package">
+  <div class="shell">
+    <div class="phone" id="phone">
+      <header class="topbar" id="topbar">
+        <button class="topbar__back" id="backBtn" aria-label="返回">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M15 6L9 12L15 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div class="topbar__title" id="topTitle">体重管理首诊套餐</div>
+        <button class="topbar__more" id="moreBtn" aria-label="更多"><span></span><span></span><span></span></button>
+      </header>
+
+      <main class="page" id="view">
+        <!-- 用户基础信息 + 套餐匹配度 + 套餐介绍：同一张卡 -->
+        <section class="mod card">
+          <!-- JS 按 sessionStorage 渲染，兜底演示人设 -->
+          <section class="hero" id="hero"></section>
+
+          <div class="mod__b"><div class="mod__b-in">
+            <p class="tail">减重是一个复杂、系统性工程，卓正专业的服务能够帮助你的减重过程更加安全、有效。</p>
+            <div class="svc-grid">
+              <div class="svc">
+                <img src="../../assets/pkg/package-doctor.png" alt="专业医生的科学诊断" loading="lazy" decoding="async" />
+                <b>专业医生的科学诊断</b>
+              </div>
+              <div class="svc">
+                <img src="../../assets/pkg/package-medication.png" alt="循证充分的正规药物" loading="lazy" decoding="async" />
+                <b>循证充分的正规药物</b>
+              </div>
+              <div class="svc">
+                <img src="../../assets/pkg/package-nutrition.png" alt="健康生活方式指导" loading="lazy" decoding="async" />
+                <b>健康生活方式指导</b>
+              </div>
+              <div class="svc">
+                <img src="../../assets/pkg/package-guidance.png" alt="护士1v1线上服务" loading="lazy" decoding="async" />
+                <b>护士1v1线上服务</b>
+              </div>
+            </div>
+            <!-- 套餐卡：浅底子卡片，区隔正文 -->
+            <div class="pkg">
+              <div class="pkg__t">卓正医疗-体重管理首诊套餐</div>
+              <ul class="pkg__list">
+                <li class="pkg__i">
+                  <div class="pkg__r"><span class="svc__n">专业内科医生面诊</span><span class="svc__p">¥400</span></div>
+                </li>
+                <li class="pkg__i">
+                  <div class="pkg__r"><span class="svc__n">药物支持：替尔泊肽注射液</span><span class="svc__p">¥580</span></div>
+                  <p class="svc__d">GIP / GLP-1 双受体激动剂 · 10ml</p>
+                </li>
+                <li class="pkg__i">
+                  <div class="pkg__r"><span class="svc__n">用药期间护士线上服务</span><span class="svc__p">¥300</span></div>
+                </li>
+              </ul>
+              <div class="pkg__p">
+                <img class="pkg__save" src="../../assets/pkg/save-700-tag.png" width="93" height="30" alt="立省 ¥700" />
+                <div class="pkg__price">
+                  <span class="pkg__lab">套餐价</span>
+                  <s>¥1280</s>
+                  <b>¥580</b>
+                </div>
+              </div>
+            </div>
+          </div></div>
+        </section>
+
+        <!-- 服务流程 -->
+        <section class="mod card">
+          <button class="mod__h" type="button" aria-expanded="true">
+            <span class="mod__no">02</span>
+            <span class="mod__t">服务流程</span>
+            <span class="mod__arw" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          </button>
+          <div class="mod__b"><div class="mod__b-in">
+            <div class="flow">
+              <div class="flow__i"><span class="flow__n">1</span><span class="flow__tx"><b>用户下单支付</b></span></div>
+              <div class="flow__i"><span class="flow__n">2</span><span class="flow__tx"><b>添加护士进入专属服务群</b></span></div>
+              <div class="flow__i"><span class="flow__n">3</span><span class="flow__tx"><b>医生面诊<i>（支持线上/线下）</i></b></span></div>
+              <div class="flow__i"><span class="flow__n">4</span><span class="flow__tx"><b>确认收货时间和地点</b></span></div>
+              <div class="flow__i"><span class="flow__n">5</span><span class="flow__tx"><b>诊所发药<i>（支持寄送/线下拿药）</i></b></span></div>
+            </div>
+          </div></div>
+        </section>
+
+      </main>
+
+      <!-- 吸底：购买协议勾选 + 进入线上订阅下单页 -->
+      <footer class="paybar" id="paybar">
+        <label class="agr">
+          <input type="checkbox" id="agrChk" />
+          <span>我已阅读并同意<i>《体重管理服务知情同意书》</i>，确认提供的问卷信息真实，知悉医生将据此判断并开具处方</span>
+        </label>
+        <button class="btn fixbar__btn" id="buyBtn" type="button">购买套餐</button>
+      </footer>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" hidden></div>
+
+  <script src="../../shared.js"></script>
+  <script src="package.js?v=5"></script>
+</body>
+</html>
