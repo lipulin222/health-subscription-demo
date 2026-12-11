@@ -18,6 +18,7 @@
   var moreBtn = document.getElementById('moreBtn');
   var sheetClose = document.getElementById('sheetClose');
   var backBtn = document.getElementById('backBtn');
+  var svcBtn = document.getElementById('svcBtn');
   var ctaBtn = document.getElementById('ctaBtn');
 
   var currentId = '';
@@ -203,10 +204,21 @@
     else location.href = '../Medication-eligibility-assessment/';
   });
 
-  ctaBtn.addEventListener('click', function () {
-    location.href = '../../Appointment-booking/';
+  /* 咨询护士：沿用询问护士对话页，按底部入口（场景 8）呼起，带入当前样本的年龄与性别 */
+  function nurseHref(c) {
+    var q = '?entry=8';
+    if (c && c.age) q += '&age=' + encodeURIComponent(c.age);
+    if (c && c.sex) q += '&gender=' + encodeURIComponent(c.sex);
+    return '../Weight-loss-assistant/index.html' + q;
+  }
+
+  svcBtn.addEventListener('click', function () {
+    location.href = '../Treatment-package/index.html';
   });
 
+  ctaBtn.addEventListener('click', function () {
+    location.href = nurseHref(findCase(currentId));
+  });
   /* ---------- 启动 ---------- */
 
   if (typeof CASES !== 'undefined' && CASES.length) {
