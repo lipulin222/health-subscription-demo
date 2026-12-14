@@ -70,6 +70,16 @@ body { display:flex; justify-content:center; min-height:100vh; }
 .next { font-size:14px; line-height:23px; color:var(--t-primary); }
 .next + .next { margin-top:10px; }
 
+/* 让健康管理更进一步：固定影响链（生活方式 → 体重增加 → 指标异常 → 慢性疾病） */
+.chain { display:flex; align-items:flex-start; margin-top:14px; }
+.chain__col { flex:1 1 0; min-width:0; display:flex; flex-direction:column; align-items:center; }
+.chain__ico { width:100%; max-width:46px; aspect-ratio:350/394; }
+.chain__ico img { width:100%; height:100%; object-fit:contain; display:block; }
+.chain__t { margin-top:5px; font-size:12px; font-weight:400; color:var(--brand); line-height:17px; white-space:nowrap; }
+.chain__lk { flex:0 0 32px; display:flex; flex-direction:column; align-items:center; gap:3px; margin:0 2px; padding-top:10px; color:var(--t-placeholder); font-size:12px; line-height:17px; white-space:nowrap; }
+.chain__arrow { display:block; width:100%; height:12px; overflow:visible; }
+.chain + .next { margin-top:12px; }
+
 .discl { margin-top:15px; padding:0 2px; font-size:11px; line-height:18px; color:var(--t-placeholder); }
 .paybar { flex-shrink:0; padding:8px 15px 10px; background:#FFF; box-shadow:0 -1px 0 rgba(0,0,0,.05); }
 .paybar__row { display:flex; gap:10px; }
@@ -132,7 +142,7 @@ body { display:flex; justify-content:center; min-height:100vh; }
   </div>
 </div>
 <script src="../../shared.js"></script>
-<script src="report-data.js?v=20261215f"></script>
-<script src="report.js?v=20261215f"></script>
+<script src="report-data.js?v=20261215g"></script>
+<script src="report.js?v=20261215g"></script>
 </body>
 </html>

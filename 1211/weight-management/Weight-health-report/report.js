@@ -81,6 +81,32 @@
       + '<p class="life__r">' + esc(text) + '</p></div>';
   }
 
+  /* ---------- 模块 03 顶部固定内容：健康影响链（沿用 1120 版式，图标在 icons/） ---------- */
+
+  var M5_LEAD = '不良的生活方式（暴饮暴食、缺乏运动、作息不佳）导致体重增加，进而引起血压、血糖、血脂等指标异常。异常指标持续发展，最终演变为高血压、糖尿病等不可逆的慢性疾病。';
+
+  function chainBlock() {
+    var cols = [
+      ['icons/ico-life.png', '生活方式'],
+      ['icons/ico-weight.png', '体重增加'],
+      ['icons/ico-index.png', '指标异常'],
+      ['icons/ico-chronic.png', '慢性疾病']
+    ];
+    var links = ['影响', '导致', '发展'];
+    var h = '<div class="chain">';
+    cols.forEach(function (col, i) {
+      h += '<div class="chain__col"><span class="chain__ico">'
+        + '<img src="' + col[0] + '" alt="" aria-hidden="true" loading="lazy" decoding="async"></span>'
+        + '<b class="chain__t">' + col[1] + '</b></div>';
+      if (i < links.length) {
+        h += '<div class="chain__lk"><span>' + links[i] + '</span>'
+          + '<svg class="chain__arrow" viewBox="0 0 32 12" fill="none" aria-hidden="true">'
+          + '<path d="M1 6h29M25 1l5 5-5 5" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/></svg></div>';
+      }
+    });
+    return h + '</div>';
+  }
+
   /* ---------- 渲染 ---------- */
 
   function render(id) {
@@ -122,7 +148,8 @@
     );
 
     html += mod('让健康管理更进一步',
-      c.next.split('\n').filter(Boolean).map(function (p) {
+      '<p class="next">' + M5_LEAD + '</p>' + chainBlock()
+      + c.next.split('\n').filter(Boolean).map(function (p) {
         return '<p class="next">' + esc(p) + '</p>';
       }).join('')
     );
