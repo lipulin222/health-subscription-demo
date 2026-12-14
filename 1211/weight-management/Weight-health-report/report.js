@@ -108,7 +108,6 @@
       + '<div class="hero__meta">' + metaHtml + '</div>'
       + '<div class="hero__row">'
       + '<div class="hero__bmi">' + bmiStr + '</div>'
-      + '<span class="hero__unit">kg/m²</span>'
       + '<span class="hero__chip' + (cls.warn ? ' hero__chip--warn' : '') + '">' + cls.t + '</span>'
       + '</div>'
       + '<p class="hero__eval">' + esc(c.m1.replace('{bmi}', bmiStr)) + '</p>'
