@@ -122,7 +122,9 @@
     );
 
     html += mod('03', '让健康管理更进一步',
-      '<p class="next">' + esc(c.next) + '</p>'
+      c.next.split('\n').filter(Boolean).map(function (p) {
+        return '<p class="next">' + esc(p) + '</p>';
+      }).join('')
     );
 
     html += '<p class="discl">本报告基于问卷信息生成，为初步评估与健康教育用途，不构成诊断和处方；具体诊疗方案以医生面诊为准。</p>';
