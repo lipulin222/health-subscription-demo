@@ -42,13 +42,8 @@
     return { t: '肥胖', warn: true };
   }
 
-  /* 按 BMI 18.5–23.9 反算该身高对应的体重参考区间，仅作提示，不作为减重目标 */
-  function refWeight(c) {
-    var k = Math.pow(c.h / 100, 2);
-    return { low: (18.5 * k).toFixed(1), high: (23.9 * k).toFixed(1) };
-  }
-
-  function findCase(id) {    for (var i = 0; i < CASES.length; i++) {
+  function findCase(id) {
+    for (var i = 0; i < CASES.length; i++) {
       if (CASES[i].id === id) return CASES[i];
     }
     return null;
@@ -110,14 +105,6 @@
 
     var waistLabel = '腰围';
 
-    /* BMI 超过 24 时，给出该身高在参考范围内对应的体重区间 */
-    var refHtml = '';
-    if (bmi >= 24) {
-      var ref = refWeight(c);
-      refHtml = '<p class="m1__ref">按 BMI 18.5～23.9 的参考范围，你的身高对应的体重约为 '
-        + ref.low + '～' + ref.high + ' kg。这个区间仅供参考，不作为必须达到的目标。</p>';
-    }
-
     var html = '';
 
     html += '<section class="card hero">'
@@ -136,10 +123,9 @@
       + fact('身高', esc(c.h + ' cm'))
       + fact('体重', esc(c.w + ' kg'))
       + fact(esc(waistLabel), c.waist ? esc(c.waist + ' cm') : '不清楚')
-      + fact('BMI', bmiStr + '（' + cls.t + '）')
+      + fact('BMI', bmiStr)
       + '</div>'
       + '<p class="m1__summary">' + esc(c.m1.replace('{bmi}', bmiStr)) + '</p>'
-      + refHtml
     );
 
     html += mod('02', '你的健康关注点', c.focus.map(focusBlock).join(''));
