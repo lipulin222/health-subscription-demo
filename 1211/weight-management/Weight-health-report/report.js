@@ -94,7 +94,7 @@
     var bmiStr = bmiText(c);
     var cls = bmiClass(bmi);
 
-    var meta = [c.sex, c.age + ' 岁', c.h + ' cm', c.w + ' kg'];
+    var meta = [c.sex, c.age + ' 岁', '身高 ' + c.h + ' cm', '体重 ' + c.w + ' kg'];
     if (c.waist) meta.push('腰围 ' + c.waist + ' cm');
     var metaHtml = meta.map(function (t) {
       return '<span class="hero__meta-field">' + esc(t) + '</span>';
