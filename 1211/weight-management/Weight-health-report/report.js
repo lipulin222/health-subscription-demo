@@ -115,7 +115,6 @@
       + '<span class="hero__unit">kg/m²</span>'
       + '<span class="hero__chip' + (cls.warn ? ' hero__chip--warn' : '') + '">' + cls.t + '</span>'
       + '</div>'
-      + '<div class="hero__tag">BMI 由身高与体重实时计算，分类按中国成人标准</div>'
       + '</section>';
 
     html += mod('01', '体重健康状态评估',
