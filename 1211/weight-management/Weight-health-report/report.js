@@ -61,9 +61,9 @@
 
   /* ---------- 片段 ---------- */
 
-  function mod(no, title, body) {
+  function mod(title, body) {
     return '<section class="mod">'
-      + '<div class="mod__hd"><span class="mod__no">' + no + '</span>'
+      + '<div class="mod__hd"><img class="mod__logo" src="logo-modno.png" alt="">'
       + '<div class="mod__t">' + title + '</div></div>'
       + '<div class="card mod__body">' + body + '</div>'
       + '</section>';
@@ -113,15 +113,15 @@
       + '<p class="hero__eval">' + esc(c.m1.replace('{bmi}', bmiStr)) + '</p>'
       + '</section>';
 
-    html += mod('01', '你的健康关注点', c.focus.map(focusBlock).join(''));
+    html += mod('你的健康关注点', c.focus.map(focusBlock).join(''));
 
-    html += mod('02', '生活方式建议',
+    html += mod('生活方式建议',
       lifeBlock('饮食', c.life.diet)
       + lifeBlock('运动', c.life.exercise)
       + lifeBlock('其他', c.life.other)
     );
 
-    html += mod('03', '让健康管理更进一步',
+    html += mod('让健康管理更进一步',
       c.next.split('\n').filter(Boolean).map(function (p) {
         return '<p class="next">' + esc(p) + '</p>';
       }).join('')
