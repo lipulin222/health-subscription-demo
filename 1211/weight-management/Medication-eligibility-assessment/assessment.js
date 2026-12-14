@@ -36,7 +36,7 @@
   /* 亲友分享链路：?guest=1 由评估报告「推荐给亲友做评估」带入——
      后台为其建临时档案（临时 UIN），报告页的登录保存/用药方案拦截按此标记生效 */
   var isGuest = /(^|[?&])guest=1(&|$)/.test(location.search);
-  var PLAN_URL = '../Assessment-report/index.html' + (isGuest ? '?guest=1' : '');
+  var PLAN_URL = '../Weight-health-report/index.html' + (isGuest ? '?guest=1' : '');
   var HOME_URL = '../../online-service.html';
 
   var TITLE_QUIZ = '体重管理状况评估';
