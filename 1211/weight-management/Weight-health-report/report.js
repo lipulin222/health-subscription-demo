@@ -191,7 +191,7 @@
     else location.href = '../Medication-eligibility-assessment/';
   });
 
-  /* 咨询护士：沿用询问护士对话页，按底部入口（场景 8）呼起，带入当前样本的年龄与性别 */
+  /* 真人护士答疑：沿用询问护士对话页，按底部入口（场景 8）呼起，带入当前样本的年龄与性别 */
   function nurseHref(c) {
     var q = '?entry=8';
     if (c && c.age) q += '&age=' + encodeURIComponent(c.age);
