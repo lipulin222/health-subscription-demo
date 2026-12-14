@@ -4,6 +4,7 @@
    · 数据来自 report-data.js 的 CASES；报告文案只由 12 题问卷答案生成，
      不含病历、化验、历史体重等非问卷内容
    · BMI 一律用身高体重实时计算，不采用样本里的四舍五入值
+   · 顶部一张概览卡：样本信息、BMI 数值与分类、状态评价；其后是 01–03 三个模块
    · 支持 ?case=FV-xxx 深链；右上角浮层切换样本，切换后 replaceState 更新地址
    · 所有文案经 ZZ.esc 转义，页面内不拼接未转义字符串
    ============================================================================= */
@@ -68,10 +69,6 @@
       + '</section>';
   }
 
-  function fact(label, value) {
-    return '<div class="m1__fact"><dt>' + label + '</dt><dd>' + value + '</dd></div>';
-  }
-
   function focusBlock(f, i) {
     return '<div class="focus">'
       + '<div class="focus__t"><span class="focus__no">' + (i + 1) + '</span>' + esc(f.t) + '</div>'
@@ -103,10 +100,9 @@
       return '<span class="hero__meta-field">' + esc(t) + '</span>';
     }).join('');
 
-    var waistLabel = '腰围';
-
     var html = '';
 
+    /* 顶部一张卡：样本信息 + BMI + 状态评价，替代原先独立的 01 模块 */
     html += '<section class="card hero">'
       + '<div class="hero__name">评测样本 ' + esc(c.id) + '</div>'
       + '<div class="hero__meta">' + metaHtml + '</div>'
@@ -115,27 +111,18 @@
       + '<span class="hero__unit">kg/m²</span>'
       + '<span class="hero__chip' + (cls.warn ? ' hero__chip--warn' : '') + '">' + cls.t + '</span>'
       + '</div>'
+      + '<p class="hero__eval">' + esc(c.m1.replace('{bmi}', bmiStr)) + '</p>'
       + '</section>';
 
-    html += mod('01', '体重健康状态评估',
-      '<div class="m1__facts">'
-      + fact('身高', esc(c.h + ' cm'))
-      + fact('体重', esc(c.w + ' kg'))
-      + fact(esc(waistLabel), c.waist ? esc(c.waist + ' cm') : '不清楚')
-      + fact('BMI', bmiStr)
-      + '</div>'
-      + '<p class="m1__summary">' + esc(c.m1.replace('{bmi}', bmiStr)) + '</p>'
-    );
+    html += mod('01', '你的健康关注点', c.focus.map(focusBlock).join(''));
 
-    html += mod('02', '你的健康关注点', c.focus.map(focusBlock).join(''));
-
-    html += mod('03', '生活方式建议',
+    html += mod('02', '生活方式建议',
       lifeBlock('饮食', c.life.diet)
       + lifeBlock('运动', c.life.exercise)
       + lifeBlock('其他', c.life.other)
     );
 
-    html += mod('04', '让健康管理更进一步',
+    html += mod('03', '让健康管理更进一步',
       '<p class="next">' + esc(c.next) + '</p>'
     );
 
