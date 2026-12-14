@@ -224,22 +224,16 @@ body { display: flex; justify-content: center; min-height: 100vh; }
 .pkg__i:last-child { border-bottom: none; padding-bottom: 0; }
 .pkg__r { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
 .svc__n { font-size: var(--fs-3); font-weight: 500; color: var(--t-primary); line-height: 21px; }
-.svc__p { font-size: var(--fs-3); font-weight: 500; color: var(--t-primary); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .svc__d { margin-top: 0; font-size: var(--fs-1); color: var(--t-placeholder); line-height: 18px; }
 .pkg .svc__d { font-size: 12px; }
 .pkg__tip { margin-top: 12px; font-size: var(--fs-1); color: var(--t-placeholder); line-height: 18px; }
 .pkg__p {
-  display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 12px;
+  display: flex; align-items: center; justify-content: flex-start; gap: 8px; margin-top: 12px;
   padding-top: 12px; border-top: 1px solid var(--divider);
 }
 .pkg__lab { font-size: var(--fs-2); color: var(--t-secondary); }
 .pkg__p b { font-size: 24px; font-weight: 600; color: #FF831B; font-variant-numeric: tabular-nums; line-height: 1.1; }
-.pkg__p s { font-size: var(--fs-2); color: var(--t-placeholder); }
 .pkg__price { display: flex; align-items: baseline; gap: 8px; }
-.pkg__save {
-  display: block; flex: 0 0 auto; width: 93px; height: auto;
-  aspect-ratio: 278 / 72; object-fit: contain;
-}
 
 /* 就诊流程 */
 .flow { margin-top: 0; }
