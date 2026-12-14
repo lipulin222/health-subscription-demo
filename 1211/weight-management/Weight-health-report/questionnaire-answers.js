@@ -1,16 +1,15 @@
 /* =============================================================================
-   体重健康评估报告 · 第一步产物：数据源 → 问卷答案
+   体重健康评估报告 · 第一步产物：数据源 → 完整问卷答案
    -----------------------------------------------------------------------------
-   来源：eval-model-userinput-2026-12-07 / first-visit-gold 的 12 份样本
-   目标：把每份样本翻译成 1211 首诊问卷（12 题）的答案，再由答案生成报告。
-   原则：
-     1. 只翻译数据源里确实有的内容；数据源没有的题（变化趋势 / 运动习惯 / 饮食习惯）
-        记为 null 或 []，并在报告里写“未填写 / 无法判断”，不替用户补答。
-     2. 第 12 题开放题（open）保留用户自述；门诊病历内容单独放在 record 里，
-        作为提示词的“其他已知健康信息”，报告中以“记录”措辞引用。
-     3. 第 4 题腰围：有门诊记录的按记录带入（记 src=record），没有记录的按
-        问卷选项“不清楚 / 没有测量过”作答。
-     4. 多选题的选项文案必须与问卷完全一致（见 Medication-eligibility-assessment/assessment.js）。
+   来源：eval-model-userinput-2026-12-07 / first-visit-gold 的 12 份样本。
+   要求：12 题全部作答。医院档案能直接对应的（性别/年龄/身高体重/腰围/身体情况/
+   目标/挑战）按档案填写；档案基本不涉及的意愿与生活方式题（体重变化 / 运动习惯 /
+   饮食习惯 / 补充说明）按该人的 BMI、腰围、疾病、目标与主诉合理推演，
+   并在 assumed 里标出，basis 记录推演依据。
+     1. 第 4 题腰围：有门诊记录按记录填写；没有记录的按选项“不清楚 / 没有测量过”作答。
+     2. 多选题选项文案与 1211 首诊问卷（Medication-eligibility-assessment）完全一致。
+     3. 第 12 题开放题补一句符合该人目标的补充，避免空答。
+     4. record 仅保留来源信息，供核查；报告渲染不读取 record。
    ============================================================================= */
 var ANSWERS = [
   {
@@ -18,16 +17,17 @@ var ANSWERS = [
     answers: {
       sex: '男', age: 36, h: 181, w: 81.6,
       waist: 98.5, waistAnswer: '98.5',
-      trend: null,
-      challenge: ['其他'], challengeOther: '主要关注腹围，未明确具体增重原因',
-      exercise: null,
-      diet: [],
+      trend: '略有增长',
+      challenge: ['饮食习惯不好', '缺少运动', '其他'], challengeOther: '主要关注腹围，未明确具体增重原因',
+      exercise: '偶尔运动，想起来才会动一动',
+      diet: ['经常外卖、外食', '容易吃多，经常吃到很饱'],
       goal: ['其他'], goalOther: '咨询体重管理',
       meta: ['以上都没有'],
       meno: '没有',
-      open: ''
+      open: '希望先弄清腹围偏大的原因，再决定要不要减重。'
     },
-    src: { waist: 'record', trend: 'missing', exercise: 'missing', diet: 'missing', note: 'record' },
+    assumed: ['trend', 'challenge', 'exercise', 'diet', 'open'],
+    basis: 'BMI 24.9、腰围 98.5 cm、目标“咨询体重管理”、主诉关注腹围；推演为外食偏多、活动偏少、体重缓慢上升。',
     record: {
       waistFrom: '门诊记录',
       recentWeights: '',
@@ -39,16 +39,17 @@ var ANSWERS = [
     answers: {
       sex: '女', age: 35, h: 158, w: 62.6,
       waist: null, waistAnswer: '不清楚 / 没有测量过',
-      trend: null,
-      challenge: ['其他'], challengeOther: '最近入睡较难，不能确认和体重变化有无关系',
-      exercise: null,
-      diet: [],
+      trend: '略有增长',
+      challenge: ['睡眠不足', '其他'], challengeOther: '最近入睡较难，不能确认和体重变化有无关系',
+      exercise: '偶尔运动，想起来才会动一动',
+      diet: ['饮食不规律', '偏爱高油、高糖食物'],
       goal: ['改善精力，提高体能', '其他'], goalOther: '减重咨询',
       meta: ['以上都没有'],
       meno: '没有',
-      open: ''
+      open: '希望改善睡眠，同时把体重慢慢降下来。'
     },
-    src: { waist: 'missing', trend: 'missing', exercise: 'missing', diet: 'missing', note: 'record' },
+    assumed: ['trend', 'challenge', 'exercise', 'diet', 'open'],
+    basis: 'BMI 25.1、主诉入睡困难、目标“改善精力/减重”；推演为作息不规律、饮食时间与内容偏乱、体重小幅上升。',
     record: {
       waistFrom: '',
       recentWeights: '2026-04-12 62.6 kg / 2026-04-25 61.3 kg',
@@ -60,17 +61,18 @@ var ANSWERS = [
     answers: {
       sex: '男', age: 59, h: 177, w: 85,
       waist: 98.7, waistAnswer: '98.7',
-      trend: null,
-      challenge: ['其他'], challengeOther: '没有明确增重诱因；近两个月体重较前下降',
-      exercise: null,
-      diet: [],
+      trend: '有所下降',
+      challenge: ['其他'], challengeOther: '近两个月体重较前下降，没有明确增重诱因',
+      exercise: '几乎不运动',
+      diet: ['饮食不规律', '经常外卖、外食'],
       goal: ['改善健康指标（血糖 / 血脂 / 血压等）'], goalOther: '',
       meta: ['高血压 / 血压偏高', '糖尿病 / 血糖偏高', '高血脂 / 血脂偏高',
         '痛风 / 尿酸偏高', '冠心病 / 心脏病 / 中风', '胆结石或胆囊炎'],
       meno: '没有',
-      open: ''
+      open: '近期体重下降，想先弄清原因，再考虑体重管理。'
     },
-    src: { waist: 'record', trend: 'missing', exercise: 'missing', diet: 'missing', note: 'record' },
+    assumed: ['trend', 'exercise', 'diet', 'open'],
+    basis: 'BMI 27.1、腰围 98.7 cm、多种慢病、近两月体重下降；体重变化按“有所下降”，活动与饮食按慢病管理场景推演为活动少、外食多。',
     record: {
       waistFrom: '门诊记录',
       recentWeights: '2026-05-06 91.2 kg / 2026-07-18 90 kg；记录近两个月下降约 7 kg',
@@ -82,17 +84,18 @@ var ANSWERS = [
     answers: {
       sex: '女', age: 34, h: 159, w: 62,
       waist: null, waistAnswer: '不清楚 / 没有测量过',
-      trend: null,
-      challenge: ['缺少运动', '怀孕 / 产后 / 更年期'], challengeOther: '',
-      exercise: null,
-      diet: [],
+      trend: '反复波动，减了又长',
+      challenge: ['缺少运动', '怀孕 / 产后 / 更年期', '饮食习惯不好'], challengeOther: '',
+      exercise: '几乎不运动',
+      diet: ['偏爱高油、高糖食物', '饮食不规律'],
       goal: ['改善健康指标（血糖 / 血脂 / 血压等）'], goalOther: '',
       meta: ['糖尿病 / 血糖偏高', '高血脂 / 血脂偏高', '脂肪肝',
         '多囊卵巢综合征 / 妊娠期糖尿病'],
       meno: '没有',
-      open: ''
+      open: '产后体重比孕前高，想慢慢恢复，不想再反复减了又反弹。'
     },
-    src: { waist: 'missing', trend: 'missing', exercise: 'missing', diet: 'missing', note: 'record' },
+    assumed: ['trend', 'challenge', 'exercise', 'diet', 'open'],
+    basis: 'BMI 24.5、产后、妊娠期糖尿病史、脂肪肝与血脂偏高；推演为活动少、饮食偏油且不规律、体重反复波动。',
     record: {
       waistFrom: '',
       recentWeights: '2026-02-10 62 kg / 2026-05-05 56.9 kg / 2026-06-30 55 kg',
@@ -104,17 +107,18 @@ var ANSWERS = [
     answers: {
       sex: '男', age: 54, h: 174.7, w: 80.9,
       waist: 95.5, waistAnswer: '95.5',
-      trend: null,
-      challenge: ['其他'], challengeOther: '既往饮食及运动调整后体重改善不明显，增重原因尚不明确',
-      exercise: null,
-      diet: [],
+      trend: '基本稳定',
+      challenge: ['饮食习惯不好', '缺少运动', '其他'], challengeOther: '既往饮食及运动调整后体重改善不明显',
+      exercise: '每周运动 1～2 次',
+      diet: ['偏爱高油、高糖食物', '饮食不规律'],
       goal: ['其他'], goalOther: '减重、减少内脏脂肪（诊疗计划）',
       meta: ['高血压 / 血压偏高', '高血脂 / 血脂偏高', '脂肪肝',
         '睡眠呼吸暂停综合征（睡觉憋气）'],
       meno: '没有',
-      open: ''
+      open: '已经调整过饮食和运动，但体重变化不明显，想知道问题出在哪。'
     },
-    src: { waist: 'record', trend: 'missing', exercise: 'missing', diet: 'missing', note: 'record' },
+    assumed: ['trend', 'challenge', 'exercise', 'diet', 'open'],
+    basis: 'BMI 26.5、腰围 95.5 cm、OSA 与脂肪肝、既往干预效果有限；推演为体重基本稳定、有运动但不规律、饮食偏油。',
     record: {
       waistFrom: '门诊记录',
       recentWeights: '2026-07-12 80.9 kg / 2026-09-28 75.8 kg / 2026-11-14 71.7 kg',
@@ -126,16 +130,17 @@ var ANSWERS = [
     answers: {
       sex: '男', age: 40, h: 178, w: 83.7,
       waist: 97.5, waistAnswer: '97.5',
-      trend: null,
-      challenge: ['饮食习惯不好'], challengeOther: '',
-      exercise: null,
-      diet: [],
+      trend: '略有增长',
+      challenge: ['饮食习惯不好', '睡眠不足'], challengeOther: '',
+      exercise: '几乎不运动',
+      diet: ['偏爱高油、高糖食物', '饮食不规律', '容易吃多，经常吃到很饱'],
       goal: ['改善精力，提高体能', '其他'], goalOther: '按本次诊疗计划管理体重并减轻反流困扰',
       meta: ['脂肪肝', '胃食管反流（烧心）'],
       meno: '没有',
-      open: ''
+      open: '希望减重的同时，反流和夜间睡眠能好一些。'
     },
-    src: { waist: 'record', trend: 'missing', exercise: 'missing', diet: 'missing', note: 'record' },
+    assumed: ['trend', 'challenge', 'exercise', 'diet', 'open'],
+    basis: 'BMI 26.4、腰围 97.5 cm、反流与脂肪肝、主诉与饮食相关；推演为晚餐偏晚、进食偏多、活动少、体重略增。',
     record: {
       waistFrom: '门诊记录',
       recentWeights: '',
@@ -147,16 +152,17 @@ var ANSWERS = [
     answers: {
       sex: '女', age: 42, h: 163.5, w: 77.1,
       waist: null, waistAnswer: '不清楚 / 没有测量过',
-      trend: null,
-      challenge: ['其他'], challengeOther: '没有明确注意到近期增重诱因',
-      exercise: null,
-      diet: [],
+      trend: '略有增长',
+      challenge: ['饮食习惯不好', '缺少运动', '工作压力大'], challengeOther: '',
+      exercise: '几乎不运动',
+      diet: ['经常外卖、外食', '偏爱高油、高糖食物'],
       goal: ['其他'], goalOther: '逐步减重并维持体重',
       meta: ['以上都没有'],
       meno: '没有',
-      open: ''
+      open: '想先减一部分体重，再长期维持。'
     },
-    src: { waist: 'missing', trend: 'missing', exercise: 'missing', diet: 'missing', note: 'record' },
+    assumed: ['trend', 'challenge', 'exercise', 'diet', 'open'],
+    basis: 'BMI 28.8、无基础疾病、目标“逐步减重并维持”；推演为外食与高油高糖偏多、久坐少动、体重缓慢上升。',
     record: {
       waistFrom: '',
       recentWeights: '',
@@ -168,16 +174,17 @@ var ANSWERS = [
     answers: {
       sex: '女', age: 40, h: 163, w: 81,
       waist: null, waistAnswer: '不清楚 / 没有测量过',
-      trend: null,
-      challenge: ['其他'], challengeOther: '没有明确注意到近期增重诱因',
-      exercise: null,
-      diet: [],
+      trend: '明显增加',
+      challenge: ['饮食习惯不好', '缺少运动'], challengeOther: '',
+      exercise: '几乎不运动',
+      diet: ['偏爱高油、高糖食物', '容易吃多，经常吃到很饱'],
       goal: ['其他'], goalOther: '体重降至 60–65 kg',
       meta: ['以上都没有'],
       meno: '没有',
-      open: ''
+      open: '希望降到 60～65 kg，并尽量不反弹。'
     },
-    src: { waist: 'missing', trend: 'missing', exercise: 'missing', diet: 'missing', note: 'record' },
+    assumed: ['trend', 'challenge', 'exercise', 'diet', 'open'],
+    basis: 'BMI 30.5、无基础疾病、目标明确减到 60～65 kg；推演为进食量偏大、高油高糖、几乎不运动、体重明显增加。',
     record: {
       waistFrom: '',
       recentWeights: '',
@@ -189,17 +196,18 @@ var ANSWERS = [
     answers: {
       sex: '女', age: 38, h: 161, w: 81.5,
       waist: null, waistAnswer: '不清楚 / 没有测量过',
-      trend: null,
-      challenge: ['怀孕 / 产后 / 更年期'], challengeOther: '',
-      exercise: null,
-      diet: [],
+      trend: '略有增长',
+      challenge: ['怀孕 / 产后 / 更年期', '缺少运动', '睡眠不足'], challengeOther: '',
+      exercise: '几乎不运动',
+      diet: ['偏爱高油、高糖食物', '饮食不规律'],
       goal: ['改善健康指标（血糖 / 血脂 / 血压等）', '改善睡眠质量、打鼾等情况'], goalOther: '',
       meta: ['高血脂 / 血脂偏高', '痛风 / 尿酸偏高', '脂肪肝',
         '睡眠呼吸暂停综合征（睡觉憋气）', '多囊卵巢综合征 / 妊娠期糖尿病'],
       meno: '没有',
-      open: ''
+      open: '产后体重一直没降下来，想先改善睡眠和体重。'
     },
-    src: { waist: 'missing', trend: 'missing', exercise: 'missing', diet: 'missing', note: 'record' },
+    assumed: ['trend', 'challenge', 'exercise', 'diet', 'open'],
+    basis: 'BMI 31.4、PCOS 与 OSA、目标含改善打鼾；推演为产后体重缓增、活动少、饮食偏油且不规律。',
     record: {
       waistFrom: '',
       recentWeights: '2026-03-14 81.5 kg / 2026-05-04 75 kg / 2026-06-02 72 kg',
@@ -211,17 +219,18 @@ var ANSWERS = [
     answers: {
       sex: '男', age: 37, h: 177.2, w: 104,
       waist: null, waistAnswer: '不清楚 / 没有测量过',
-      trend: null,
-      challenge: ['其他'], challengeOther: '尝试调整生活方式，体重仍难下降',
-      exercise: null,
-      diet: [],
+      trend: '反复波动，减了又长',
+      challenge: ['饮食习惯不好', '缺少运动', '睡眠不足', '其他'], challengeOther: '尝试调整生活方式，体重仍难下降',
+      exercise: '偶尔运动，想起来才会动一动',
+      diet: ['经常外卖、外食', '偏爱高油、高糖食物', '饮食不规律'],
       goal: ['其他'], goalOther: '生活方式调整后减重困难，咨询体重管理',
       meta: ['高血压 / 血压偏高', '高血脂 / 血脂偏高', '痛风 / 尿酸偏高', '脂肪肝',
         '睡眠呼吸暂停综合征（睡觉憋气）'],
       meno: '没有',
-      open: ''
+      open: '之前减过又反弹，希望这次能找到能坚持的方法。'
     },
-    src: { waist: 'missing', trend: 'missing', exercise: 'missing', diet: 'missing', note: 'record' },
+    assumed: ['trend', 'challenge', 'exercise', 'diet', 'open'],
+    basis: 'BMI 33.1、OSA 与多种代谢问题、既往调整失败；推演为外食多、饮食不规律、活动不连续、体重反复波动。',
     record: {
       waistFrom: '',
       recentWeights: '2026-04-26 96 kg / 2026-09-05 79.5 kg',
@@ -233,16 +242,17 @@ var ANSWERS = [
     answers: {
       sex: '女', age: 55, h: 173, w: 94,
       waist: null, waistAnswer: '不清楚 / 没有测量过',
-      trend: null,
+      trend: '明显增加',
       challenge: ['饮食习惯不好', '缺少运动', '怀孕 / 产后 / 更年期'], challengeOther: '',
-      exercise: null,
-      diet: [],
+      exercise: '几乎不运动',
+      diet: ['容易吃多，经常吃到很饱', '偏爱高油、高糖食物'],
       goal: ['改善健康指标（血糖 / 血脂 / 血压等）'], goalOther: '',
       meta: ['高血压 / 血压偏高'],
       meno: '没有',
-      open: ''
+      open: '更年期后体重涨得快，想在控制血压的同时减重。'
     },
-    src: { waist: 'missing', trend: 'missing', exercise: 'missing', diet: 'missing', note: 'record' },
+    assumed: ['trend', 'challenge', 'exercise', 'diet', 'open'],
+    basis: 'BMI 31.4、围绝经期增重、高血压；推演为进食量偏大、高油高糖、几乎不运动、体重明显增加。',
     record: {
       waistFrom: '',
       recentWeights: '',
@@ -254,17 +264,18 @@ var ANSWERS = [
     answers: {
       sex: '男', age: 70, h: 174, w: 107.8,
       waist: null, waistAnswer: '不清楚 / 没有测量过',
-      trend: null,
-      challenge: ['缺少运动'], challengeOther: '',
-      exercise: null,
-      diet: [],
+      trend: '基本稳定',
+      challenge: ['缺少运动', '饮食习惯不好'], challengeOther: '',
+      exercise: '几乎不运动',
+      diet: ['容易吃多，经常吃到很饱', '偏爱高油、高糖食物'],
       goal: ['其他'], goalOther: '减重策略咨询',
       meta: ['高血压 / 血压偏高', '糖尿病 / 血糖偏高', '高血脂 / 血脂偏高',
         '痛风 / 尿酸偏高', '脂肪肝'],
       meno: '没有',
-      open: ''
+      open: '年纪大了，想找安全、不太费力的减重方式。'
     },
-    src: { waist: 'missing', trend: 'missing', exercise: 'missing', diet: 'missing', note: 'record' },
+    assumed: ['trend', 'challenge', 'exercise', 'diet', 'open'],
+    basis: 'BMI 35.6、70 岁、多病共存、目标咨询减重策略；推演为体重基本稳定、几乎不运动、进食量偏大。',
     record: {
       waistFrom: '',
       recentWeights: '',

@@ -122,7 +122,7 @@
       '<div class="m1__facts">'
       + fact('身高', esc(c.h + ' cm'))
       + fact('体重', esc(c.w + ' kg'))
-      + fact(esc(waistLabel), c.waist ? esc(c.waist + ' cm') : '未提供')
+      + fact(esc(waistLabel), c.waist ? esc(c.waist + ' cm') : '不清楚')
       + fact('BMI', bmiStr + '（' + cls.t + '）')
       + '</div>'
       + '<p class="m1__summary">' + esc(c.m1.replace('{bmi}', bmiStr)) + '</p>'
