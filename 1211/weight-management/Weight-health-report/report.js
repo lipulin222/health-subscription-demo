@@ -140,7 +140,7 @@
       '<p class="next">' + esc(c.next) + '</p>'
     );
 
-    html += '<p class="discl">本报告基于你填写的问卷生成，为初步评估与健康教育用途，不构成诊断和处方；具体诊疗方案以医生面诊为准。</p>';
+    html += '<p class="discl">本报告基于问卷信息生成，为初步评估与健康教育用途，不构成诊断和处方；具体诊疗方案以医生面诊为准。</p>';
 
     view.innerHTML = html;
     view.scrollTop = 0;
