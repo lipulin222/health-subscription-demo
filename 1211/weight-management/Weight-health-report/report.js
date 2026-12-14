@@ -1,7 +1,8 @@
 /* =============================================================================
    体重健康评估报告 · 渲染逻辑
    -----------------------------------------------------------------------------
-   · 数据来自 report-data.js 的 CASES（12 份首诊评测样本）
+   · 数据来自 report-data.js 的 CASES；报告文案只由 12 题问卷答案生成，
+     不含病历、化验、历史体重等非问卷内容
    · BMI 一律用身高体重实时计算，不采用样本里的四舍五入值
    · 支持 ?case=FV-xxx 深链；右上角浮层切换样本，切换后 replaceState 更新地址
    · 所有文案经 ZZ.esc 转义，页面内不拼接未转义字符串
@@ -102,7 +103,7 @@
       return '<span class="hero__meta-field">' + esc(t) + '</span>';
     }).join('');
 
-    var waistLabel = '腰围' + (c.waist && c.waistFrom ? '（' + c.waistFrom + '）' : '');
+    var waistLabel = '腰围';
 
     var html = '';
 
@@ -125,7 +126,6 @@
       + fact('BMI', bmiStr + '（' + cls.t + '）')
       + '</div>'
       + '<p class="m1__summary">' + esc(c.m1.replace('{bmi}', bmiStr)) + '</p>'
-      + '<p class="m1__rec">记录依据：' + esc(c.notes) + '</p>'
     );
 
     html += mod('02', '你的健康关注点', c.focus.map(focusBlock).join(''));
@@ -140,7 +140,7 @@
       '<p class="next">' + esc(c.next) + '</p>'
     );
 
-    html += '<p class="discl">本报告基于你填写的问卷与已留存的门诊记录生成，为初步评估与健康教育用途，不构成诊断和处方；具体诊疗方案以医生面诊为准。</p>';
+    html += '<p class="discl">本报告基于你填写的问卷生成，为初步评估与健康教育用途，不构成诊断和处方；具体诊疗方案以医生面诊为准。</p>';
 
     view.innerHTML = html;
     view.scrollTop = 0;
