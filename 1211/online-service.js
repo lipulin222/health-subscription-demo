@@ -87,7 +87,7 @@ if (stateMenu && moreBtn) {
   /* 询问护士（对话页）：分入口呼起，场景编号见《减重服务-AI助理分入口呼起提示词》 */
   const AGENT = BASE + 'weight-management/Weight-loss-assistant/index.html';
   const U = {
-    report: BASE + 'weight-management/Assessment-report/index.html', // 减重评估报告（决策）
+    report: BASE + 'weight-management/Weight-health-report/index.html', // 体重健康评估报告（新版）
     agent: AGENT,                                      // AI 助理（无场景兜底；带场景请用 agentHref()）
     pay: BASE + 'Payment-Page/index.html',             // 支付页（续费；新 UI 用支付页承接，老版确认购药页未重做）
     recap: 'Journey-Recap/index.html', // 结营回顾（本地预览与统一分屏吸附）
