@@ -306,7 +306,7 @@ if (stateMenu && moreBtn) {
       '</div>' +
       duo(btn('ghost', agentHref(), '询问护士'), btn('solid', assessHref(), '快速评估')),
 
-    /* ② 消费决策：评估结论横幅（整图，点图进评估报告） */
+    /* ② 消费决策：评估结论横幅（整图，点图进评估报告；「查看更多」进聚合页 More） */
     2: () => '<div class="rpt">' +
       '<a class="rpt__fg" href="' + U.report + '">' +
       '<img loading="lazy" decoding="async" class="rpt__pic" src="branding-pic/weight-report-female.png" width="800" height="306" alt="你的评估报告已生成 点击查看&gt;" />' +
@@ -315,7 +315,7 @@ if (stateMenu && moreBtn) {
       '</i></span>' +
       '</a>' +
       '</div>' +
-      duo(btn('ghost', agentHref(), '询问护士'), btn('solid', U.report, '查看更多')),
+      duo(btn('ghost', agentHref(), '询问护士'), btn('solid', moreUrl, '查看更多')),
 
     /* ③ 陪跑的两种形态：
        初始态 = 起始体重 71.6kg + 引导小字，「查看更多」不带红点；
