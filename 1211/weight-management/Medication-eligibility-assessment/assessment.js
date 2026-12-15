@@ -453,7 +453,7 @@
     return '' +
       '<section class="gen">' +
       '<img class="gen__gif" src="generating.gif" width="184" height="148" alt="" aria-hidden="true">' +
-      '<h1 class="gen__t">正在生成你的评估报告</h1>' +
+      '<h1 class="gen__t">正在生成你的评估报告...</h1>' +
       '</section>';
   }
 

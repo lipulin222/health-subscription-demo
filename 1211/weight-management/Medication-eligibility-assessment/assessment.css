@@ -388,9 +388,9 @@ html::-webkit-scrollbar, body::-webkit-scrollbar { width: 0; height: 0; display:
   display: flex; flex-direction: column; align-items: center; justify-content: center;
   padding-bottom: 0; overflow: hidden;
 }
-.gen { display: flex; flex-direction: column; align-items: center; text-align: center; }
-.gen__gif { display: block; width: 184px; max-width: 100%; height: auto; margin-bottom: 18px; }
-.gen__t { font-size: var(--fs-5); font-weight: 600; line-height: 24px; color: var(--t-title); }
+.gen { display: flex; flex-direction: column; align-items: center; text-align: center; transform: translateY(-20px); }
+.gen__gif { display: block; width: 147px; max-width: 100%; height: auto; margin-bottom: 18px; }
+.gen__t { font-size: var(--fs-5); font-weight: 400; line-height: 24px; color: var(--t-title); }
 
 /* ============================ 8. 结果区（6.6 结果页） ============================ */
 .rb {
