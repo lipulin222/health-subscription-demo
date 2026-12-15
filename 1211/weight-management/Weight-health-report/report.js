@@ -124,15 +124,6 @@
         return '<div class="svc"><img src="../../assets/pkg/' + it[0] + '" alt="' + it[1] + '" loading="lazy" decoding="async"><b>' + it[1] + '</b></div>';
       }).join('')
       + '</div>'
-      + '<div class="pkg">'
-      + '<div class="pkg__t">卓正医疗-体重管理首诊套餐</div>'
-      + '<ul class="pkg__list">'
-      + '<li class="pkg__i"><div class="pkg__r"><span class="svc__n">专业内科医生面诊</span></div></li>'
-      + '<li class="pkg__i"><div class="pkg__r"><span class="svc__n">药物支持：替尔泊肽注射液</span></div><p class="svc__d">GIP / GLP-1 双受体激动剂 · 10ml</p></li>'
-      + '<li class="pkg__i"><div class="pkg__r"><span class="svc__n">用药期间真人护士1v1线上服务</span></div></li>'
-      + '</ul>'
-      + '<div class="pkg__p"><div class="pkg__price"><span class="pkg__lab">套餐价</span><b>¥580</b></div></div>'
-      + '</div>'
       + '</div>';
   }
 
