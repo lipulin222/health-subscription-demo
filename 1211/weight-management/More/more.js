@@ -1,6 +1,6 @@
 /* =============================================================================
    体重管理 · 查看更多（More）
-   无参数：入口页（评估报告 / 减重月报 / 相关订单）；
+   无参数：入口页（评估报告 / 月报回顾 / 相关订单）；
    ?type=report|monthly|orders：对应内容的瀑布流汇总，
    每张卡片可点进相关页面（demo 口径：李蔓，数据为示意）。
    ============================================================================= */
@@ -39,7 +39,7 @@
       ]
     },
     monthly: {
-      title: '减重月报',
+      title: '月报回顾',
       items: [
         { d: '2026-10-23', t: '第 4 个月月报', s: '本月减重 1.4kg，腰围继续下降，运动打卡 21 次，复查 1 次指标正常。', href: '../../Monthly-Report/index.html' },
         { d: '2026-09-23', t: '第 3 个月月报', s: '进入剂量爬坡期，食欲下降明显，蛋白质摄入需要额外注意。', href: '../../Monthly-Report/index.html' },
@@ -79,7 +79,7 @@
 
   var ENTRIES = [
     { type: 'report', name: '评估报告', desc: '历次评估结论建议汇总', n: SUMMARIES.report.items.length + ' 份' },
-    { type: 'monthly', name: '减重月报', desc: '每月减重小结及后续建议', n: SUMMARIES.monthly.items.length + ' 期' },
+    { type: 'monthly', name: '月报回顾', desc: '每月减重小结及后续建议', n: SUMMARIES.monthly.items.length + ' 期' },
     { type: 'orders', name: '相关订单', desc: '套餐订单记录', n: ORDERS.length + ' 条' }
   ];
 
