@@ -61,11 +61,12 @@
 
   /* ---------- 片段 ---------- */
 
-  function mod(title, body) {
+  function mod(title, body, after) {
     return '<section class="mod">'
       + '<div class="mod__hd"><img class="mod__logo" src="logo-modno.png" alt="">'
       + '<div class="mod__t">' + title + '</div></div>'
       + '<div class="card mod__body">' + body + '</div>'
+      + (after || '')
       + '</section>';
   }
 
@@ -105,6 +106,34 @@
       }
     });
     return h + '</div>';
+  }
+
+  /* ---------- 模块 03 底部：套餐服务介绍（与 Treatment-package 首卡内容一致） ---------- */
+
+  function pkgBlock() {
+    var items = [
+      ['package-doctor.png', '专业医生的科学诊断'],
+      ['package-medication.png', '循证充分的正规药物'],
+      ['package-nutrition.png', '健康生活方式指导'],
+      ['package-guidance.png', '护士1v1线上服务']
+    ];
+    return '<div class="pkgwrap">'
+      + '<p class="pkgwrap__tail">减重是一个复杂、系统性工程，卓正专业的服务能够帮助你的减重过程更加安全、有效。</p>'
+      + '<div class="svc-grid">'
+      + items.map(function (it) {
+        return '<div class="svc"><img src="../../assets/pkg/' + it[0] + '" alt="' + it[1] + '" loading="lazy" decoding="async"><b>' + it[1] + '</b></div>';
+      }).join('')
+      + '</div>'
+      + '<div class="pkg">'
+      + '<div class="pkg__t">卓正医疗-体重管理首诊套餐</div>'
+      + '<ul class="pkg__list">'
+      + '<li class="pkg__i"><div class="pkg__r"><span class="svc__n">专业内科医生面诊</span></div></li>'
+      + '<li class="pkg__i"><div class="pkg__r"><span class="svc__n">药物支持：替尔泊肽注射液</span></div><p class="svc__d">GIP / GLP-1 双受体激动剂 · 10ml</p></li>'
+      + '<li class="pkg__i"><div class="pkg__r"><span class="svc__n">用药期间真人护士1v1线上服务</span></div></li>'
+      + '</ul>'
+      + '<div class="pkg__p"><div class="pkg__price"><span class="pkg__lab">套餐价</span><b>¥580</b></div></div>'
+      + '</div>'
+      + '</div>';
   }
 
   /* ---------- 渲染 ---------- */
@@ -152,6 +181,7 @@
       + c.next.split('\n').filter(Boolean).map(function (p) {
         return '<p class="next">' + esc(p) + '</p>';
       }).join('')
+      + pkgBlock()
     );
 
     html += '<p class="discl">本报告基于问卷信息生成，为初步评估与健康教育用途，不构成诊断和处方；具体诊疗方案以医生面诊为准。</p>';

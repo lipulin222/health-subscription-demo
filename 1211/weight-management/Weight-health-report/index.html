@@ -80,6 +80,26 @@ body { display:flex; justify-content:center; min-height:100vh; }
 .chain__arrow { display:block; width:100%; height:12px; overflow:visible; }
 .chain + .next { margin-top:12px; }
 
+/* 套餐服务介绍（沿用 Treatment-package 首卡：引言 + 四宫格卖点 + 套餐卡） */
+.pkgwrap { margin-top:15px; }
+.pkgwrap__tail { margin:0 0 2px; font-size:14px; line-height:23px; color:var(--t-primary); }
+.svc-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin:12px 0 2px; }
+.svc { min-width:0; border-radius:12px; padding:10px 0 4px; display:flex; flex-direction:column; align-items:center; text-align:center; }
+.svc img { display:block; width:92%; max-width:100%; height:auto; aspect-ratio:1; object-fit:contain; }
+.svc b { margin-top:8px; font-size:14px; font-weight:400; color:var(--t-secondary); line-height:22px; }
+.pkg { --divider:#E5E5E5; margin-top:12px; background:#F8F8F8; border:1px solid var(--divider); border-radius:10px; padding:12px 13px; }
+.pkg__t { font-size:15px; font-weight:600; color:var(--t-title); line-height:22px; padding-bottom:10px; border-bottom:1px solid var(--divider); }
+.pkg__list { list-style:none; margin-top:4px; }
+.pkg__i { padding:10px 0; border-bottom:1px solid var(--divider); }
+.pkg__i:last-child { border-bottom:none; padding-bottom:0; }
+.pkg__r { display:flex; justify-content:space-between; align-items:baseline; gap:10px; }
+.svc__n { font-size:14px; font-weight:500; color:var(--t-primary); line-height:21px; }
+.svc__d { margin-top:0; font-size:12px; color:var(--t-placeholder); line-height:18px; }
+.pkg__p { display:flex; align-items:center; justify-content:flex-start; gap:8px; margin-top:12px; padding-top:12px; border-top:1px solid var(--divider); }
+.pkg__price { display:flex; align-items:baseline; gap:8px; }
+.pkg__lab { font-size:12px; color:var(--t-secondary); }
+.pkg__p b { font-size:24px; font-weight:600; color:#FF831B; font-variant-numeric:tabular-nums; line-height:1.1; }
+
 .discl { margin-top:15px; padding:0 2px; font-size:11px; line-height:18px; color:var(--t-placeholder); }
 .paybar { flex-shrink:0; padding:8px 15px 10px; background:#FFF; box-shadow:0 -1px 0 rgba(0,0,0,.05); }
 .paybar__row { display:flex; gap:10px; }
@@ -142,7 +162,7 @@ body { display:flex; justify-content:center; min-height:100vh; }
   </div>
 </div>
 <script src="../../shared.js"></script>
-<script src="report-data.js?v=20261215l"></script>
-<script src="report.js?v=20261215l"></script>
+<script src="report-data.js?v=20261215m"></script>
+<script src="report.js?v=20261215m"></script>
 </body>
 </html>
