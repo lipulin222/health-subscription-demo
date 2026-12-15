@@ -41,7 +41,7 @@
 
   var TITLE_QUIZ = '体重管理状况评估';
   var TITLE_REVIEW = '确认提交内容';
-  var TITLE_SUBMIT = '正在生成评估报告';
+  var TITLE_SUBMIT = '生成中';
 
   /* 分流：?state=new 新客（全部重填）；缺省（或 state=old）老客 —— 与 portal 首页的默认状态一致 */
   var isNew = /(^|[?&])state=new(&|$)/.test(location.search);
@@ -91,7 +91,6 @@
   var start = 0;
   var h = 0, w = 0;      /* 身高 cm / 体重 kg */
   var mode = 'quiz';     /* profile | quiz | review | submitting */
-  var subStep = 0;
   var subTimer = null;
   var editF = null;
   var reviewFix = false;
@@ -447,38 +446,15 @@
   }
 
   /* ===================== 5.2b 提交中转页 ===================== */
-  var SUB_STEPS = isGuest ? [
-    '已收到问卷',
-    '正在创建临时健康档案',
-    '正在生成评估报告'
-  ] : [
-    '已收到你的问卷',
-    '正在核对用药安全',
-    '正在生成你的评估报告'
-  ];
-  var SUB_GAP = 800;
-  var SUB_TAIL = 600;
+  /* 无卡片：仅动图 + 标题，页面上下居中展示；停留约 3 秒后跳转报告页 */
+  var SUB_WAIT = 3000;
 
-  function submittingHtml(done) {
-    var rows = '';
-    for (var i = 0; i < SUB_STEPS.length; i++) {
-      var cls = i < done ? ' is-done' : (i === done ? ' is-on' : '');
-      rows += '<div class="sub__r' + cls + '">' +
-        '<span class="sub__d" aria-hidden="true"></span>' +
-        '<span class="sub__t">' + esc(SUB_STEPS[i]) + '</span>' +
-        '</div>';
-    }
-    var allDone = done >= SUB_STEPS.length;
+  function submittingHtml() {
     return '' +
-      '<section class="qb card qb--submitting">' +
-      '<div class="subintro">' +
-      '<div class="subload' + (allDone ? ' is-done' : '') + '" aria-hidden="true"></div>' +
-      '<h1 class="qb__t">正在生成你的评估报告</h1>' +
-      '<p class="qb__s">我们正在整理你的问卷并匹配适合的方案，大约需要几秒。</p>' +
-      '</div>' +
-      '<div class="sub" aria-live="polite">' + rows + '</div>' +
-      '</section>' +
-      '<p class="foot">本页面会自动跳转。' + ZZ.CFG.DISC_FORM + '</p>';
+      '<section class="gen">' +
+      '<img class="gen__gif" src="generating.gif" width="184" height="148" alt="" aria-hidden="true">' +
+      '<h1 class="gen__t">正在生成你的评估报告</h1>' +
+      '</section>';
   }
 
   /* 提交前把本次问卷结果交给报告页 / 套餐页（消费方读 height/weight/bmi 与 disp）。
@@ -534,27 +510,17 @@
     collectOpen();
     saveResult();
     mode = 'submitting';
-    subStep = 0;
     setTitle(TITLE_SUBMIT);
     if (prog) { prog.hidden = true; prog.innerHTML = ''; }
-    view.innerHTML = submittingHtml(0);
+    view.classList.add('is-generating');
+    view.innerHTML = submittingHtml();
     renderBar();
     view.scrollTop = 0;
-    tickSubmit();
-  }
-
-  function tickSubmit() {
     clearTimeout(subTimer);
-    if (subStep < SUB_STEPS.length) {
-      subTimer = setTimeout(function () {
-        if (mode !== 'submitting') return;
-        subStep++;
-        view.innerHTML = submittingHtml(subStep);
-        tickSubmit();
-      }, SUB_GAP);
-      return;
-    }
-    subTimer = setTimeout(function () { location.href = PLAN_URL; }, SUB_TAIL);
+    subTimer = setTimeout(function () {
+      if (mode !== 'submitting') return;
+      location.href = PLAN_URL;
+    }, SUB_WAIT);
   }
 
   /* ===================== 5.3 答题区渲染 ===================== */
