@@ -118,7 +118,7 @@
       ['package-guidance.png', '护士1v1线上服务']
     ];
     return '<div class="pkgwrap">'
-      + '<p class="pkgwrap__tail">减重是一个复杂、系统性工程，卓正专业的服务能够帮助你的减重过程更加安全、有效。</p>'
+      + '<p class="pkgwrap__tail">卓正于2026年2月推出体重健康管理服务，已经帮助近万名患者解决体重困扰，培养更健康的生活方式。<a class="pkgwrap__more" href="../Treatment-package/index.html">查看详情&gt;</a></p>'
       + '<div class="svc-grid">'
       + items.map(function (it) {
         return '<div class="svc"><img src="../../assets/pkg/' + it[0] + '" alt="' + it[1] + '" loading="lazy" decoding="async"><b>' + it[1] + '</b></div>';
@@ -256,8 +256,33 @@
     return '../Weight-loss-assistant/index.html' + q;
   }
 
+  /* 邀请亲友评估：优先系统分享，不支持时复制「标题 + 文案 + 评估入口链接」（与 Assessment-report 分享链路一致） */
+  var SHARE_TITLE = '邀请你完成健康体重管理评估';
+  var SHARE_TEXT = '10个小问题，快速了解自己是否需要进行体重管理';
+  var IS_GUEST = /(^|[?&])guest=1(&|$)/.test(location.search);
+  var SHARE_URL = new URL('../Medication-eligibility-assessment/index.html?state=new' + (IS_GUEST ? '&guest=1' : ''), location.href).toString();
+  var toastEl = document.getElementById('toast');
+  var toastTimer = null;
+  function toast(msg) {
+    if (!toastEl) return;
+    toastEl.hidden = false;
+    toastEl.textContent = msg;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.hidden = true; }, 1800);
+  }
+
   svcBtn.addEventListener('click', function () {
-    location.href = '../Treatment-package/index.html';
+    if (navigator.share) {
+      navigator.share({ title: SHARE_TITLE, text: SHARE_TEXT, url: SHARE_URL }).catch(function () {});
+      return;
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(SHARE_TITLE + '\n' + SHARE_TEXT + '\n' + SHARE_URL).then(
+        function () { toast('评估链接已复制，发给亲友即可开始评估'); },
+        function () { toast('复制失败，请长按地址栏复制'); });
+      return;
+    }
+    toast('当前浏览器不支持分享');
   });
 
   ctaBtn.addEventListener('click', function () {

@@ -83,6 +83,8 @@ body { display:flex; justify-content:center; min-height:100vh; }
 /* 套餐服务介绍（沿用 Treatment-package 首卡：引言 + 四宫格卖点 + 套餐卡） */
 .pkgwrap { margin-top:15px; }
 .pkgwrap__tail { margin:0 0 2px; font-size:14px; line-height:23px; color:var(--t-primary); }
+.pkgwrap__more { color:var(--brand); text-decoration:none; white-space:nowrap; }
+.pkgwrap__more:active { color:var(--brand-active); }
 .svc-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin:12px 0 2px; }
 .svc { min-width:0; border-radius:12px; padding:10px 0 4px; display:flex; flex-direction:column; align-items:center; text-align:center; }
 .svc img { display:block; width:92%; max-width:100%; height:auto; aspect-ratio:1; object-fit:contain; }
@@ -140,7 +142,7 @@ body { display:flex; justify-content:center; min-height:100vh; }
 
     <footer class="paybar" id="paybar">
       <div class="paybar__row">
-        <button class="btn btn--ghost" id="svcBtn" type="button">购买减重套餐</button>
+        <button class="btn btn--ghost" id="svcBtn" type="button">邀请亲友评估</button>
         <button class="btn" id="ctaBtn" type="button">真人护士答疑</button>
       </div>
     </footer>
@@ -162,7 +164,7 @@ body { display:flex; justify-content:center; min-height:100vh; }
   </div>
 </div>
 <script src="../../shared.js"></script>
-<script src="report-data.js?v=20261215m"></script>
-<script src="report.js?v=20261215m"></script>
+<script src="report-data.js?v=20261215n"></script>
+<script src="report.js?v=20261215n"></script>
 </body>
 </html>
