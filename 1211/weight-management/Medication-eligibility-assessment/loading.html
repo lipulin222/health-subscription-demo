@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>生成中 · 体重管理</title>
+  <meta name="description" content="提交评估后生成报告的过渡页：动图 + 正在生成你的评估报告，约 3 秒后自动进入报告页。" />
+  <link rel="icon" href="../../branding-pic/icon.png" />
+  <link rel="stylesheet" href="assessment.css?v=20261215n" />
+  <link rel="stylesheet" href="../../subpage-spacing.css" />
+</head>
+<body data-subpage="Medication-eligibility-assessment">
+  <div class="shell">
+    <div class="phone" id="phone">
+      <header class="topbar" id="topbar">
+        <button class="topbar__back" id="backBtn" aria-label="返回">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M15 6L9 12L15 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div class="topbar__title" id="topTitle">生成中</div>
+        <button class="topbar__more" id="moreBtn" aria-label="更多"><span></span><span></span><span></span></button>
+      </header>
+
+      <!-- 提交中转页：无卡片，动图 + 标题上下居中，停留约 3 秒后跳转报告页 -->
+      <main class="page is-generating" id="view">
+        <section class="gen">
+          <img class="gen__gif" src="generating.gif" width="184" height="148" alt="" aria-hidden="true">
+          <h1 class="gen__t">正在生成你的评估报告...</h1>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" hidden></div>
+
+  <script src="../../shared.js"></script>
+  <script>
+  (function () {
+    'use strict';
+    var isGuest = /(^|[?&])guest=1(&|$)/.test(location.search);
+    var PLAN_URL = '../Weight-health-report/index.html' + (isGuest ? '?guest=1' : '');
+    var SUB_WAIT = 3000;
+
+    var back = document.getElementById('backBtn');
+    if (back) {
+      back.addEventListener('click', function () {
+        if (history.length > 1) history.back();
+        else location.href = '../../online-service.html';
+      });
+    }
+    var more = document.getElementById('moreBtn');
+    if (more && window.ZZ && ZZ.toast) {
+      more.addEventListener('click', function () {
+        ZZ.toast(ZZ.CFG.DISC_TOAST);
+      });
+    }
+
+    setTimeout(function () {
+      location.href = PLAN_URL;
+    }, SUB_WAIT);
+  })();
+  </script>
+</body>
+</html>
